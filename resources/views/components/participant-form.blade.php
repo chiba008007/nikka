@@ -96,6 +96,7 @@
     'formItems' => [],
     'feeItems' => [],
     'participant' => null,
+    'adminflag'=>true
 ])
 {{-- バリデーションエラーを表示する --}}
 @if ($errors->any())
@@ -512,16 +513,17 @@
                     value="on"
                     class="btn btn-primary en"
                 >{{ $formItems[ 'regist' ]->label_en }}</button>
-
-                <input
-                    class="ml-5"
-                    type="checkbox"
-                    name="send"
-                    id="send"
-                    value="on"
-                    {{ old('send') == 'on' ? 'checked' : '' }}
-                />
-                <label for="send" class="mt-2 ml-2">参加者へメールを送る</label>
+                @if ($adminflag)
+                    <input
+                        class="ml-5"
+                        type="checkbox"
+                        name="send"
+                        id="send"
+                        value="on"
+                        {{ old('send') == 'on' ? 'checked' : '' }}
+                    />
+                    <label for="send" class="mt-2 ml-2">参加者へメールを送る</label>
+                @endif
             </div>
 
 

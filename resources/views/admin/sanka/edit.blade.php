@@ -15,6 +15,7 @@
     :feeItems="$feeItems"
     :participant="$participant"
     method="PUT"
+    :adminflag=true
 />
 
 @stop

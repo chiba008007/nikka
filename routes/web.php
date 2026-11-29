@@ -35,7 +35,13 @@ Route::get('/', function () {
 // 公開画面
 Route::get('/top', [TopController::class, 'index'])->name('top');
 Route::get('/top/koen', [TopController::class, 'koen'])->name('top.koen');
-
+// 参加登録
+Route::get('/top/sanka', [TopController::class, 'sanka'])->name('top.sanka');
+// 確認画面
+Route::post('/top/sanka/confirm', [TopController::class, 'sankaConfirm'])->name('top.sanka.confirm');
+Route::post('/top/sanka', [TopController::class, 'sankaRegist'])->name('top.sanka.regist');
+// 完了画面
+Route::get('/top/sanka/complete', [TopController::class, 'sankaComplete'])->name('top.sanka.complete');
 
 Route::get('/dashboard', function () {
     return view('dashboard');

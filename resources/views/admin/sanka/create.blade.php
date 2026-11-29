@@ -13,6 +13,7 @@
     :action="route('sanka.list.store')"
     :formItems="$formItems"
     :feeItems="$feeItems"
+    :adminflag=true
 />
 
 @stop

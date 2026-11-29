@@ -33,7 +33,7 @@
               <x-top.edit-input :id="6" :page-tops="$pageTops" :is-admin="$isAdmin"  />
             </div>
             <div class="hero-actions">
-                <a href="javascript:void(0)" class="btn btn-light btn-lg" id="t-display5">{{ $pageTops[4]->note ?? '' }}</a>
+                <a href="{{ url('/top/sanka') }}" class="btn btn-light btn-lg" id="t-display5">{{ $pageTops[4]->note ?? '' }}</a>
                 <a href="{{ url('/top/koen') }}" class="btn btn-outline-light btn-lg" id="t-display6">{{ $pageTops[5]->note ?? '' }}</a>
             </div>
         </div>
