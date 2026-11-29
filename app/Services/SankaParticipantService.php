@@ -55,11 +55,18 @@ class SankaParticipantService
                 $insertData[$key] = $value;
             }
 
+            // パスワード項目を動的に取得する
+            $passwordItems = SankaFormItem::query()
+                ->where('status', 1)
+                ->where('group_key', 'password')
+                ->pluck('name')
+                ->toArray();
+
             // パスワードをハッシュ化する
-            if (!empty($insertData['add_column_15'])) {
-                $insertData['add_column_15'] = Hash::make(
-                    $insertData['add_column_15']
-                );
+            foreach ($passwordItems as $key) {
+                if (isset($insertData[$key]) && $insertData[$key] !== '') {
+                    $insertData[$key] = Hash::make($insertData[$key]);
+                }
             }
 
             // 参加者情報を登録する
@@ -107,7 +114,7 @@ class SankaParticipantService
                 if (in_array($key, $passwordItems, true)) {
 
                     // 空欄なら現在のパスワードを維持
-                    if (empty($value)) {
+                    if ($value === null || $value === '') {
                         continue;
                     }
 

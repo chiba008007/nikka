@@ -209,6 +209,28 @@
                                     </div>
 
                                 </div>
+                                <div class="form-group">
+                                    <h4>ログイン失敗</h4>
+                                    <label for="title">{{config('const.title') }}{{config('const.lang') }}</label>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <input
+                                                type="text"
+                                                name="login_form_login_error[label_ja]"
+                                                class="form-control"
+                                                value="{{ old('login_form_login_error.label_ja', $form['login_form_login_error']->label_ja ?? '') }}"
+                                            >
+                                        </div>
+                                        <div class="col-6">
+                                            <input
+                                                type="text"
+                                                name="login_form_login_error[label_en]"
+                                                class="form-control"
+                                                value="{{ old('login_form_login_error.label_en', $form['login_form_login_error']->label_en ?? '') }}"
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

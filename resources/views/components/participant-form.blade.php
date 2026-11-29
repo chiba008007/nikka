@@ -319,186 +319,187 @@
                 @endif
             @endfor
 
-            @if (isset($feeItems['registration_fee']))
-                <div class="form-row">
-                    <div class="col-md-12">
+            @if ($adminflag || !$participant)
+                @if (isset($feeItems['registration_fee']))
+                    <div class="form-row">
+                        <div class="col-md-12">
 
-                        {{-- 見出し --}}
-                        <div class="section-title mt-3 jp">
-                            {{ $feeItems['registration_fee']->label_ja }}
+                            {{-- 見出し --}}
+                            <div class="section-title mt-3 jp">
+                                {{ $feeItems['registration_fee']->label_ja }}
 
-                            @if (!empty($feeItems['registration_fee']->required_text))
-                                <span class="required-label">
-                                    {{ $feeItems['registration_fee']->required_text }}
-                                </span>
-                            @endif
+                                @if (!empty($feeItems['registration_fee']->required_text))
+                                    <span class="required-label">
+                                        {{ $feeItems['registration_fee']->required_text }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            <div class="section-title mt-3 en">
+                                {{ $feeItems['registration_fee']->label_en }}
+
+                                @if (!empty($feeItems['registration_fee']->required_text_en))
+                                    <span class="required-label">
+                                        {{ $feeItems['registration_fee']->required_text_en }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            {{-- 説明文：HTMLとして表示する --}}
+                            <div class="mb-2 jp">
+                                {!! $feeItems['registration_fee']->description_ja ?? '' !!}
+                            </div>
+
+                            <div class="mb-2 en">
+                                {!! $feeItems['registration_fee']->description_en ?? '' !!}
+                            </div>
+
+                            {{-- 選択肢 --}}
+                            @foreach ($feeItems['registration_fee']->options as $option)
+                                <label class="join-type-row">
+                                    <div class="join-type-left">
+                                        <input
+                                            type="radio"
+                                            name="registration_fee"
+                                            value="{{ $option->value }}"
+                                            class="join-type"
+                                            data-price="{{ $option->amount }}"
+                                            {{ old(
+                                                'registration_fee',
+                                                $participant?->participation_status
+                                            ) == $option->value ? 'checked' : '' }}
+                                        >
+
+                                        <span class="jp">{{ $option->label_ja }}</span>
+                                        <span class="en">{{ $option->label_en }}</span>
+                                    </div>
+
+                                    <div class="join-type-price">
+                                        <span class="join-type-price-main">
+                                            {{ number_format($option->amount) }}
+                                        </span>
+
+                                        <span class="join-type-price-unit jp">
+                                            {{ $feeItems['registration_fee']->currency_label_ja }}
+                                        </span>
+
+                                        <span class="join-type-price-unit en">
+                                            {{ $feeItems['registration_fee']->currency_label_en }}
+                                        </span>
+                                    </div>
+                                </label>
+                            @endforeach
                         </div>
+                    </div>
+                @endif
 
-                        <div class="section-title mt-3 en">
-                            {{ $feeItems['registration_fee']->label_en }}
+                @if (isset($feeItems['banquet_fee']))
+                    <div class="form-row">
+                        <div class="col-md-12">
 
-                            @if (!empty($feeItems['registration_fee']->required_text_en))
-                                <span class="required-label">
-                                    {{ $feeItems['registration_fee']->required_text_en }}
-                                </span>
-                            @endif
+                            {{-- 見出し --}}
+                            <div class="section-title mt-3 jp">
+                                {{ $feeItems['banquet_fee']->label_ja }}
+
+                                @if (!empty($feeItems['banquet_fee']->required_text))
+                                    <span class="required-label">
+                                        {{ $feeItems['banquet_fee']->required_text }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            <div class="section-title mt-3 en">
+                                {{ $feeItems['banquet_fee']->label_en }}
+
+                                @if (!empty($feeItems['banquet_fee']->required_text_en))
+                                    <span class="required-label">
+                                        {{ $feeItems['banquet_fee']->required_text_en }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            {{-- 説明文 --}}
+                            <div class="mb-2 jp">
+                                {!! $feeItems['banquet_fee']->description_ja ?? '' !!}
+                            </div>
+
+                            <div class="mb-2 en">
+                                {!! $feeItems['banquet_fee']->description_en ?? '' !!}
+                            </div>
+
+                            {{-- 選択肢 --}}
+                            @foreach ($feeItems['banquet_fee']->options as $option)
+                                <label class="join-type-row">
+                                    <div class="join-type-left">
+
+                                        <input
+                                            type="checkbox"
+                                            name="banquet_fee"
+                                            value="{{ $option->value }}"
+                                            class="banquet-fee"
+                                            data-prices='@json(
+                                                $option->prices->pluck("amount", "join_type_id")
+                                            )'
+                                            {{ old(
+                                                'banquet_fee',
+                                                $participant?->banquet_status
+                                            ) == $option->value ? 'checked' : '' }}
+                                        >
+                                        <span class="jp">{{ $option->label_ja }}</span>
+                                        <span class="en">{{ $option->label_en }}</span>
+                                    </div>
+                                </label>
+                            @endforeach
                         </div>
+                    </div>
+                @endif
 
-                        {{-- 説明文：HTMLとして表示する --}}
-                        <div class="mb-2 jp">
-                            {!! $feeItems['registration_fee']->description_ja ?? '' !!}
-                        </div>
+                {{-- 合計 --}}
+                @if (isset($feeItems['total_fee']))
+                    <div class="form-row mt-4">
+                        <div class="col-md-12">
+                            <div class="join-type-row ">
 
-                        <div class="mb-2 en">
-                            {!! $feeItems['registration_fee']->description_en ?? '' !!}
-                        </div>
-
-                        {{-- 選択肢 --}}
-                        @foreach ($feeItems['registration_fee']->options as $option)
-                            <label class="join-type-row">
                                 <div class="join-type-left">
-                                    <input
-                                        type="radio"
-                                        name="registration_fee"
-                                        value="{{ $option->value }}"
-                                        class="join-type"
-                                        data-price="{{ $option->amount }}"
-                                        {{ old(
-                                            'registration_fee',
-                                            $participant?->participation_status
-                                        ) == $option->value ? 'checked' : '' }}
-                                    >
+                                    <h4 class="jp">
+                                        {{ $feeItems['total_fee']->label_ja }}
+                                    </h4>
 
-                                    <span class="jp">{{ $option->label_ja }}</span>
-                                    <span class="en">{{ $option->label_en }}</span>
+                                    <h4 class="en">
+                                        {{ $feeItems['total_fee']->label_en }}
+                                    </h4>
                                 </div>
 
                                 <div class="join-type-price">
-                                    <span class="join-type-price-main">
-                                        {{ number_format($option->amount) }}
-                                    </span>
-
-                                    <span class="join-type-price-unit jp">
-                                        {{ $feeItems['registration_fee']->currency_label_ja }}
-                                    </span>
-
-                                    <span class="join-type-price-unit en">
-                                        {{ $feeItems['registration_fee']->currency_label_en }}
-                                    </span>
-                                </div>
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
-
-            @if (isset($feeItems['banquet_fee']))
-                <div class="form-row">
-                    <div class="col-md-12">
-
-                        {{-- 見出し --}}
-                        <div class="section-title mt-3 jp">
-                            {{ $feeItems['banquet_fee']->label_ja }}
-
-                            @if (!empty($feeItems['banquet_fee']->required_text))
-                                <span class="required-label">
-                                    {{ $feeItems['banquet_fee']->required_text }}
-                                </span>
-                            @endif
-                        </div>
-
-                        <div class="section-title mt-3 en">
-                            {{ $feeItems['banquet_fee']->label_en }}
-
-                            @if (!empty($feeItems['banquet_fee']->required_text_en))
-                                <span class="required-label">
-                                    {{ $feeItems['banquet_fee']->required_text_en }}
-                                </span>
-                            @endif
-                        </div>
-
-                        {{-- 説明文 --}}
-                        <div class="mb-2 jp">
-                            {!! $feeItems['banquet_fee']->description_ja ?? '' !!}
-                        </div>
-
-                        <div class="mb-2 en">
-                            {!! $feeItems['banquet_fee']->description_en ?? '' !!}
-                        </div>
-
-                        {{-- 選択肢 --}}
-                        @foreach ($feeItems['banquet_fee']->options as $option)
-                            <label class="join-type-row">
-                                <div class="join-type-left">
-
-                                    <input
-                                        type="checkbox"
-                                        name="banquet_fee"
-                                        value="{{ $option->value }}"
-                                        class="banquet-fee"
-                                        data-prices='@json(
-                                            $option->prices->pluck("amount", "join_type_id")
-                                        )'
-                                        {{ old(
-                                            'banquet_fee',
-                                            $participant?->banquet_status
-                                        ) == $option->value ? 'checked' : '' }}
+                                    <h4
+                                        id="total-fee"
+                                        class=""
                                     >
-                                    <span class="jp">{{ $option->label_ja }}</span>
-                                    <span class="en">{{ $option->label_en }}</span>
+                                        0
+                                    </h4>
+
+                                    <h4 class=" jp">
+                                        {{ $feeItems['total_fee']->currency_label_ja }}
+                                    </h4>
+
+                                    <h4 class="en">
+                                        {{ $feeItems['total_fee']->currency_label_en }}
+                                    </h4>
                                 </div>
-                            </label>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
 
-            {{-- 合計 --}}
-            @if (isset($feeItems['total_fee']))
-                <div class="form-row mt-4">
-                    <div class="col-md-12">
-                        <div class="join-type-row ">
-
-                            <div class="join-type-left">
-                                <h4 class="jp">
-                                    {{ $feeItems['total_fee']->label_ja }}
-                                </h4>
-
-                                <h4 class="en">
-                                    {{ $feeItems['total_fee']->label_en }}
-                                </h4>
                             </div>
 
-                            <div class="join-type-price">
-                                <h4
-                                    id="total-fee"
-                                    class=""
-                                >
-                                    0
-                                </h4>
-
-                                <h4 class=" jp">
-                                    {{ $feeItems['total_fee']->currency_label_ja }}
-                                </h4>
-
-                                <h4 class="en">
-                                    {{ $feeItems['total_fee']->currency_label_en }}
-                                </h4>
-                            </div>
-
+                            {{-- 保存用 --}}
+                            <input
+                                type="hidden"
+                                name="total_fee_amount"
+                                id="total-fee-input"
+                                value="0"
+                            >
                         </div>
-
-                        {{-- 保存用 --}}
-                        <input
-                            type="hidden"
-                            name="total_fee_amount"
-                            id="total-fee-input"
-                            value="0"
-                        >
                     </div>
-                </div>
+                @endif
             @endif
-
             <div class="d-flex mt-4">
 
                 <button

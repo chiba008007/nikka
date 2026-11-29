@@ -10,6 +10,9 @@ use App\Services\SankaParticipantMailService;
 use App\Http\Requests\SankaParticipantStoreRequest;
 use App\Services\SankaParticipantService;
 use App\Models\Setting;
+use App\Models\SankaParticipant;
+use Illuminate\Support\Facades\Hash;
+use App\Models\SankaFormItem;
 
 class TopController extends Controller
 {
@@ -35,6 +38,11 @@ class TopController extends Controller
     public function sanka(
         SankaFormService $sankaFormService
     ) {
+
+        // ログイン済みの場合はトップページへ戻す
+        if (session()->has('sanka_participant_id')) {
+            return redirect()->to('/top');
+        }
         $data = $sankaFormService->getFormData();
         return view('guest.sanka', $data);
     }
@@ -91,6 +99,8 @@ class TopController extends Controller
         $data['registrationFee'] = $registrationFee;
         $data['banquetFee'] = $banquetFee;
 
+        $data['isUpdate'] = false;
+
         return view('guest.sanka_confirm', $data);
     }
 
@@ -107,6 +117,10 @@ class TopController extends Controller
 
         // 参加者登録
         $participant = $service->create($data);
+
+        // セッションIDを再生成してログイン状態にする
+        session()->regenerate();
+        session(['sanka_participant_id' => $participant->id]);
 
         // 二重登録防止のため登録後に削除
         session()->forget('sanka_input');
@@ -131,6 +145,135 @@ class TopController extends Controller
             ->firstOrFail();
 
         return view('guest.sanka_complete', $data);
+    }
+
+    public function sankaUpdateConfirm(
+        SankaParticipantStoreRequest $request,
+        SankaFormService $sankaFormService
+    ) {
+        $data = $sankaFormService->getFormData();
+
+        $input = $request->validated();
+
+        // 更新内容をセッションに保存
+        session(['sanka_update_input' => $input]);
+
+        $data['input'] = $input;
+        $data['isUpdate'] = true;
+
+        return view('guest.sanka_confirm', $data);
+    }
+
+    public function sankaUpdate(
+        SankaParticipantService $service
+    ) {
+        $participant = SankaParticipant::where('status', 1)
+            ->findOrFail(session('sanka_participant_id'));
+
+        $data = session('sanka_update_input');
+
+        if (!$data) {
+            return redirect()->route('top.sanka.edit');
+        }
+
+        // 登録済みの参加区分・懇親会区分を維持
+        $data['registration_fee'] = $participant->participation_status;
+        $data['banquet_fee'] = $participant->banquet_status;
+
+        $service->update($participant, $data);
+
+        session()->forget('sanka_update_input');
+
+        return redirect()
+            ->route('top.sanka.complete')
+            ->with('reception_number', $participant->reception_number);
+    }
+
+    public function sankaLoginForm(
+        SankaFormService $sankaFormService
+    ) {
+        $data = $sankaFormService->getFormData();
+
+        return view('guest.sanka_login', $data);
+    }
+
+    public function sankaEdit(SankaFormService $sankaFormService)
+    {
+        $data = $sankaFormService->getFormData();
+
+        $participant = SankaParticipant::find(
+            session('sanka_participant_id')
+        );
+
+        if (!$participant) {
+            return view('guest.sanka_login', $data);
+        }
+
+        $data['participant'] = $participant;
+
+        return view('guest.sanka_edit', $data);
+    }
+
+    public function sankaLogin(Request $request)
+    {
+
+        $formItems = SankaFormItem::where('status', 1)
+        ->whereIn('name', [
+            'login_form_login_id',
+            'login_form_login_password',
+            'login_form_login_error',
+        ])
+        ->get()
+        ->keyBy('name');
+
+        $errorField = session('language', 'jp') === 'en'
+            ? 'error_message_en'
+            : 'error_message_ja';
+
+        $request->validate([
+            'login_id' => 'required|string',
+            'password' => 'required|string',
+        ], [
+            'login_id.required' => $formItems['login_form_login_id']->{$errorField},
+            'password.required' => $formItems['login_form_login_password']->{$errorField},
+        ]);
+
+        $participant = SankaParticipant::where(
+            'reception_number',
+            $request->login_id
+        )->where('status', 1)->first();
+
+        // パスワード項目を動的に取得する
+        $passwordColumn = SankaFormItem::query()
+            ->where('status', 1)
+            ->where('group_key', 'password')
+            ->where('name', 'like', 'add_column_%')
+            ->value('name');
+
+        // パスワード照合
+        if (
+            !$participant ||
+            !$passwordColumn ||
+            empty($participant->{$passwordColumn}) ||
+            !Hash::check(
+                $request->password,
+                $participant->{$passwordColumn}
+            )
+        ) {
+            $label = session('language', 'jp') === 'en'
+                ? 'label_en'
+                : 'label_ja';
+
+            return back()->withErrors([
+                'login_id' => $formItems['login_form_login_error']->{$label},
+            ])->withInput($request->only('login_id'));
+        }
+
+        $request->session()->regenerate();
+
+        session(['sanka_participant_id' => $participant->id]);
+
+        return redirect()->route('top.sanka.edit');
     }
 
 }

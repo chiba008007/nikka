@@ -26,6 +26,19 @@ class SankaParticipantStoreRequest extends FormRequest
 
         foreach ($items as $item) {
 
+            // 参加情報更新時はパスワードを任意入力にする
+            if (
+                $item->group_key === 'password' &&
+                $this->routeIs('top.sanka.update.confirm', 'top.sanka.update')
+            ) {
+                $rules[$item->name] = [
+                    'nullable',
+                    'alpha_num:ascii',
+                ];
+
+                continue;
+            }
+
             /*
              * checkbox
              */

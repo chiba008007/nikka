@@ -59,26 +59,27 @@
                     @endif
                 @endfor
 
-                @foreach (['registration_fee', 'banquet_fee'] as $key)
-                    @if (isset($feeItems[$key]))
-                        <tr>
-                            <th class="bg-light">
-                                {{ $feeItems[$key]->{$label} }}
-                            </th>
-                            <td>
-                                @foreach ($feeItems[$key]->options as $option)
-                                    @if (($input[$key] ?? null) == $option->value)
-                                        {{ $option->{$label} }}
-                                    @endif
-                                @endforeach
-                            </td>
-                        </tr>
-                    @endif
-                @endforeach
+                @if (!$isUpdate)
+                    @foreach (['registration_fee', 'banquet_fee'] as $key)
+                        @if (isset($feeItems[$key]))
+                            <tr>
+                                <th class="bg-light">
+                                    {{ $feeItems[$key]->{$label} }}
+                                </th>
+                                <td>
+                                    @foreach ($feeItems[$key]->options as $option)
+                                        @if (($input[$key] ?? null) == $option->value)
+                                            {{ $option->{$label} }}
+                                        @endif
+                                    @endforeach
+                                </td>
+                            </tr>
+                        @endif
+                    @endforeach
+                @endif
             </table>
 
-            <form action="{{ route('top.sanka.regist') }}"
-                  method="POST">
+            <form action="{{ route($isUpdate ? 'top.sanka.update' : 'top.sanka.regist') }}" method="POST">
                 @csrf
 
                 <div class="d-flex justify-content-between mt-4">

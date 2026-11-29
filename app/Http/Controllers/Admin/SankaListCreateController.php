@@ -392,6 +392,7 @@ class SankaListCreateController extends Controller
                 'login_form_descript',
                 'login_form_login_id',
                 'login_form_login_password',
+                'login_form_login_error',
                 ] as $key) {
 
                 $data = $request->input($key, []);
@@ -411,6 +412,7 @@ class SankaListCreateController extends Controller
             foreach ([
                 'login_form_login_id',
                 'login_form_login_password',
+                'login_form_login_error',
                 ] as $key) {
 
                 $data = $request->input($key, []);

@@ -16,6 +16,7 @@ use App\Http\Controllers\TopController;
 use App\Http\Controllers\EditPageController;
 use App\Http\Controllers\BannerController;
 use Illuminate\Http\Request;
+use App\Http\Middleware\SankaAuth;
 
 /*
 |--------------------------------------------------------------------------
@@ -42,6 +43,32 @@ Route::post('/top/sanka/confirm', [TopController::class, 'sankaConfirm'])->name(
 Route::post('/top/sanka', [TopController::class, 'sankaRegist'])->name('top.sanka.regist');
 // 完了画面
 Route::get('/top/sanka/complete', [TopController::class, 'sankaComplete'])->name('top.sanka.complete');
+
+
+// ログイン画面
+Route::get('/top/sanka/login', [TopController::class, 'sankaLoginForm'])
+    ->name('top.sanka.login');
+
+// ログイン認証
+Route::post('/top/sanka/login', [TopController::class, 'sankaLogin'])
+    ->middleware('throttle:5,1');
+
+// ログイン必須
+Route::middleware(SankaAuth::class)->group(function () {
+
+    Route::get('/top/sanka/edit', [TopController::class, 'sankaEdit'])
+        ->name('top.sanka.edit');
+
+    Route::post('/top/sanka/update', [TopController::class, 'sankaUpdate'])
+        ->name('top.sanka.update');
+    Route::post(
+        '/top/sanka/update/confirm',
+        [TopController::class, 'sankaUpdateConfirm']
+    )
+    ->name('top.sanka.update.confirm');
+
+});
+
 
 Route::get('/dashboard', function () {
     return view('dashboard');
