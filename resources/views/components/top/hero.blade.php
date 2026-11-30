@@ -34,11 +34,9 @@
               <x-top.edit-input :id="6" :page-tops="$pageTops" :is-admin="$isAdmin"  />
             </div>
             <div class="hero-actions">
-                @if ($isAdmin || !session()->has('sanka_participant_id'))
-                    <a href="{{ url('/top/sanka') }}" class="btn btn-light btn-lg" id="t-display5">{{ $pageTops[4]->note ?? '' }}</a>
-                @else
-                    <a href="{{ url('/top/sanka/edit') }}" class="btn btn-light btn-lg" id="t-display65">{{ $pageTops[64]->note ?? '' }}</a>
-                @endif
+
+                <a href="{{ url('/top/sanka') }}" class="btn btn-light btn-lg" id="t-display5">{{ $pageTops[4]->note ?? '' }}</a>
+                <a href="{{ url('/top/sanka/edit') }}" class="btn btn-outline-light btn-lg" id="t-display65">{{ $pageTops[64]->note ?? '' }}</a>
                 <a href="{{ url('/top/koen') }}" class="btn btn-outline-light btn-lg" id="t-display6">{{ $pageTops[5]->note ?? '' }}</a>
             </div>
         </div>
@@ -304,11 +302,8 @@
                     <x-top.edit-input :id="61" :page-tops="$pageTops" :is-admin="$isAdmin" width="w-50" />
                     <h3 id="t-display59">{{ $pageTops[58]->note ?? '' }}</h3>
                     <p id="t-display60">{{ $pageTops[59]->note ?? '' }}</p>
-                    @if ($isAdmin || !session()->has('sanka_participant_id'))
                         <a href="{{ url('/top/sanka') }}" class="btn btn-primary button" id="t-display61">{{ $pageTops[60]->note ?? '' }}</a>
-                    @else
                         <a href="{{ url('/top/sanka/edit') }}" class="btn btn-primary button" id="t-display65">{{ $pageTops[64]->note ?? '' }}</a>
-                    @endif
                 </div>
             </div>
 
@@ -319,7 +314,7 @@
                     <x-top.edit-input :id="64" :page-tops="$pageTops" :is-admin="$isAdmin" width="w-50" />
                     <h3 id="t-display62">{{ $pageTops[61]->note ?? '' }}</h3>
                     <p id="t-display63">{{ $pageTops[62]->note ?? '' }}</p>
-                    <a href="#" class="btn btn-primary button" id="t-display64">
+                    <a href="{{ url('/top/koen') }}" class="btn btn-primary button" id="t-display64">
                         {{ $pageTops[63]->note ?? '' }}
                     </a>
                 </div>
