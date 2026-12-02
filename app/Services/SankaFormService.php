@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\SankaFeeItem;
 use App\Models\SankaFormItem;
 use Illuminate\Support\Collection;
+use App\Models\SankaParticipant;
 
 class SankaFormService
 {
@@ -72,4 +73,55 @@ class SankaFormService
             return $item;
         })->keyBy('name');
     }
+
+    public function getParticipantValues(SankaParticipant $participant): array
+    {
+        $titles = SankaFormItem::where('endai_regist_flag', 1)
+            ->pluck('name')->flip();
+
+        $inputs = SankaFormItem::where('name', 'like', 'add_column_%')
+            ->with(['options' => fn ($q) => $q->where('status', 1)])
+            ->get()->keyBy('name');
+
+        $values = [];
+
+        for ($i = 1; $i <= 50; $i++) {
+            $key = 'title' . $i;
+            $input = $inputs->get('add_column_' . $i);
+
+            if (!$titles->has($key) || !$input ||
+                $input->group_key === 'password') {
+                continue;
+            }
+
+            $group = [$input];
+
+            if ((int) $input->column === 2 && $i < 50) {
+                $next = $inputs->get('add_column_' . ($i + 1));
+
+                if ($next && $next->group_key !== 'password') {
+                    $group[] = $next;
+                    $i++;
+                }
+            }
+
+            $ja = $en = '';
+
+            foreach ($group as $field) {
+                $raw = (string) ($participant->{$field->name} ?? '');
+
+                $option = $field->group_key === 'radio'
+                    ? $field->options->firstWhere('value', $raw)
+                    : null;
+
+                $ja .= $option?->label_ja ?? $raw;
+                $en .= $option?->label_en ?? $raw;
+            }
+
+            $values[$key] = ['ja' => $ja, 'en' => $en];
+        }
+
+        return $values;
+    }
+
 }

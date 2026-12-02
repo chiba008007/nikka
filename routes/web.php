@@ -13,10 +13,12 @@ use App\Http\Controllers\Admin\KoenParticipantHistoryController;
 use App\Http\Controllers\Admin\KoenListController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\TopController;
+use App\Http\Controllers\TopKoenController;
 use App\Http\Controllers\EditPageController;
 use App\Http\Controllers\BannerController;
 use Illuminate\Http\Request;
 use App\Http\Middleware\SankaAuth;
+use App\Http\Controllers\Admin\HomeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -67,19 +69,31 @@ Route::middleware(SankaAuth::class)->group(function () {
     )
     ->name('top.sanka.update.confirm');
 
+
+    // 講演登録
+    Route::get('/top/koen/regist', [TopKoenController::class, 'regist'])->name('top.koen.regist');
+
+    Route::post('/top/koen/confirm', [TopKoenController::class, 'confirm'])
+    ->name('top.koen.confirm');
+
+    // 講演登録実行
+    Route::post('/top/koen/complete', [TopKoenController::class, 'complete'])
+        ->name('top.koen.complete');
+
 });
 
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
-Route::get('/dashboard2', function () {
-    return view('dashboard2');
-})->middleware(['auth', 'verified'])->name('dashboard2');
+// Route::get('/dashboard', function () {
+//     return view('dashboard');
+// })->middleware(['auth', 'verified'])->name('dashboard');
+// Route::get('/dashboard2', function () {
+//     return view('dashboard2');
+// })->middleware(['auth', 'verified'])->name('dashboard2');
 
-Route::get('/home/list', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('home.list');
+
+Route::get('/home/list', [HomeController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('home.list');
 
 Route::middleware('auth')->group(function () {
     Route::get('/setting', [SettingController::class, 'index'])->name('home.list.setting');

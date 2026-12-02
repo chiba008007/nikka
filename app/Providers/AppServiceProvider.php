@@ -27,11 +27,11 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(BuildingMenu::class, function (BuildingMenu $event) {
             $event->menu->add([
                 'text'  => __('sanka.title.dashboard'),
-                'route' => 'dashboard',
+                'route' => 'home.list',
                 'icon'  => 'fas fa-fw fa-share',
             ]);
             // dashboard
-            if (request()->routeIs('dashboard', 'dashboard.*', 'home.*')) {
+            if (request()->routeIs('home.*')) {
 
                 $event->menu->add([
                     'text' => '設定',
@@ -157,7 +157,7 @@ class AppServiceProvider extends ServiceProvider
                 ]);
                 $event->menu->add([
                     'text'  => __('koen.title.editform'),
-                    'route' => 'dashboard',
+                    'route' => 'home.list',
                     'icon'  => 'fas fa-fw fa-barcode',
                     'submenu' => [
                         [

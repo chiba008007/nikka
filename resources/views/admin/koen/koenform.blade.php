@@ -108,6 +108,27 @@
                     </div>
                 </div>
                 <div class="row">
+                    <div class="col-6">次へボタン {{$lang}}</div>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <input
+                            class="form-control"
+                            type="text"
+                            name="next[label_ja]"
+                            value="{{ old('next.label_ja', $form['next']->label_ja ?? '') }}"
+                        >
+                    </div>
+                    <div class="col-6">
+                        <input
+                            class="form-control"
+                            type="text"
+                            name="next[label_en]"
+                            value="{{ old('next.label_en', $form['next']->label_en ?? '') }}"
+                        >
+                    </div>
+                </div>
+                <div class="row">
                     <div class="col-6">登録ボタン {{$lang}}</div>
                 </div>
                 <div class="row">

@@ -37,7 +37,7 @@
             </div>
             <div class="hero-actions">
                 <a href="{{ url('/top') }}" class="btn btn-outline-light btn-lg" id="t-display105">{{ $pageTops[105]->note ?? '' }}</a>
-                <a href="javascript:void(0)" class="btn btn-light btn-lg" id="t-display106">{{ $pageTops[106]->note ?? '' }}</a>
+                <a href="{{ route('top.koen.regist') }}" class="btn btn-light btn-lg" id="t-display106">{{ $pageTops[106]->note ?? '' }}</a>
             </div>
         </div>
     </div>
@@ -96,7 +96,7 @@
                         <div id="t-display115">{!! $pageTops[115]->note ?? '' !!}</div>
 
                         <x-top.edit-input :id="116" :page-tops="$pageTops" :is-admin="$isAdmin" />
-                        <button class="btn btn-primary w-100" id="t-display116" >{{ $pageTops[116]->note ?? '' }}</button>
+                        <a href="{{ route('top.koen.regist') }}" class="btn btn-primary w-100" id="t-display116">{{ $pageTops[116]->note ?? '' }}</a>
                     </div>
                     <!-- /.card-body -->
                 </div>

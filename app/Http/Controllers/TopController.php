@@ -194,6 +194,10 @@ class TopController extends Controller
     ) {
         $data = $sankaFormService->getFormData();
 
+        $data['code'] = Setting::whereIn('type', [
+            'sankacode1', 'sankacode2', 'sankacode3',
+        ])->pluck('name_ja', 'type');
+
         return view('guest.sanka_login', $data);
     }
 
@@ -231,16 +235,28 @@ class TopController extends Controller
             : 'error_message_ja';
 
         $request->validate([
-            'login_id' => 'required|string',
+            'login_id' => 'required|digits:4',
             'password' => 'required|string',
         ], [
             'login_id.required' => $formItems['login_form_login_id']->{$errorField},
             'password.required' => $formItems['login_form_login_password']->{$errorField},
         ]);
 
+        $code = Setting::whereIn('type', [
+            'sankacode1', 'sankacode2', 'sankacode3',
+        ])->pluck('name_ja', 'type');
+
+        $loginId = sprintf(
+            '%s%04d-%s-%s',
+            $code['sankacode1'],
+            $request->login_id,
+            $code['sankacode2'],
+            $code['sankacode3']
+        );
+
         $participant = SankaParticipant::where(
             'reception_number',
-            $request->login_id
+            $loginId
         )->where('status', 1)->first();
 
         // パスワード項目を動的に取得する

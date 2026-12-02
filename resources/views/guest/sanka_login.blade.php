@@ -49,13 +49,16 @@
                     </label>
                     <label class="en">{{ $formItems['login_form_login_id']->label_en }}
                     </label>
-                    <input type="text"
-                      name="login_id"
-                      class="form-control js-language-input"
-                      value="{{ old('login_id') }}"
-                      data-placeholder-ja="{{ $formItems['login_form_login_id']->placeholder_ja }}"
-                      data-placeholder-en="{{ $formItems['login_form_login_id']->placeholder_en }}"
-                      required>
+                    <div class="d-flex align-items-center">
+                        <span>{{ $code['sankacode1'] }}</span>
+                        <input type="text" name="login_id"
+                            class="form-control mx-1"
+                            style="width: 90px;"
+                            maxlength="4" inputmode="numeric"
+                            pattern="[0-9]{4}"
+                            value="{{ old('login_id') }}" required>
+                        <span>-{{ $code['sankacode2'] }}-{{ $code['sankacode3'] }}</span>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -63,12 +66,21 @@
                     </label>
                     <label class="en">{{ $formItems['login_form_login_password']->label_en }}
                     </label>
-                    <input type="password"
-                          name="password"
-                          class="form-control js-language-input"
-                          data-placeholder-ja="{{ $formItems['login_form_login_password']->placeholder_ja }}"
-                          data-placeholder-en="{{ $formItems['login_form_login_password']->placeholder_en }}"
-                          required>
+                    <div class="input-group">
+                        <input type="password"
+                            id="password"
+                            name="password"
+                            class="form-control js-language-input"
+                            data-placeholder-ja="{{ $formItems['login_form_login_password']->placeholder_ja }}"
+                            data-placeholder-en="{{ $formItems['login_form_login_password']->placeholder_en }}"
+                            required>
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-outline-secondary"
+                                    id="togglePassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="d-flex justify-content-between mt-4">
@@ -109,4 +121,15 @@
         white-space: nowrap;
     }
 </style>
+@stop
+@section('js')
+<script>
+$('#togglePassword').on('click', function () {
+    const password = $('#password');
+    const show = password.attr('type') === 'password';
+
+    password.attr('type', show ? 'text' : 'password');
+    $(this).find('i').toggleClass('fa-eye fa-eye-slash');
+});
+</script>
 @stop

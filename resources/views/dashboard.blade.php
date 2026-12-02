@@ -11,11 +11,11 @@
 
 <div class="row mt-2">
     @php
-        $items = [
-            ['参加登録数', 125, 'info', 'users', 'sanka.list.index'],
-            ['講演登録数', 82, 'success', 'microphone', 'koen.list.index'],
-            ['要旨原稿登録数', 65, 'warning', 'file-alt', 'koen.list.index'],
-            ['協賛バナー数', 8, 'danger', 'image', 'edit.top.banner.index'],
+         $items = [
+            ['参加登録者数', $sankaCount, 'info', 'users', 'sanka.list.index'],
+            ['演題登録数', $koenCount, 'success', 'microphone', 'koen.list.index'],
+            ['要旨原稿登録数', $manualCount, 'warning', 'file-alt', 'koen.list.index'],
+            ['協賛バナー数', $bannerCount, 'danger', 'image', 'edit.top.banner.index'],
         ];
     @endphp
 

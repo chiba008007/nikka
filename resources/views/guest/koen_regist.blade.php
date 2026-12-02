@@ -1,0 +1,54 @@
+@extends('adminlte::page')
+
+@section('title', '講演登録')
+@section('plugins.Summernote', true)
+
+@section('content')
+<div class="container py-5">
+    <form method="POST" action="{{ route('top.koen.confirm') }}">
+      @csrf
+
+      <x-koen-regist-form
+          :code="$code"
+          :endai="$endai"
+          :koenFormItems="$koenFormItems"
+          :description="$description"
+          :authorOptions="$authorOptions"
+          :form="$form"
+          :is-admin="false"
+          :participant="$participant"
+          :participant-values="$participantValues"
+      />
+
+      <div class="d-flex justify-content-between mt-4">
+          <a href="{{ route('top.koen') }}"
+            class="btn btn-secondary">
+              <span class="jp">{{ $buttons['back']->label_ja }}</span>
+              <span class="en">{{ $buttons['back']->label_en }}</span>
+          </a>
+
+          <button type="submit" class="btn btn-primary">
+              <span class="jp">{{ $buttons['next']->label_ja }}</span>
+              <span class="en">{{ $buttons['next']->label_en }}</span>
+          </button>
+      </div>
+    </form>
+</div>
+@stop
+
+@section('css')
+<link rel="stylesheet" href="{{ asset('css/top.css') }}">
+<style>
+    .main-sidebar,
+    .main-header,
+    .main-footer,
+    .content-header {
+        display: none !important;
+    }
+
+    .content-wrapper {
+        margin-left: 0 !important;
+        background: #fff;
+    }
+</style>
+@stop

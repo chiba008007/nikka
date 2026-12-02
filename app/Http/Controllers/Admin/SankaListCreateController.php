@@ -11,6 +11,7 @@ use App\Models\SankaFeeOptionPrice;
 use App\Services\SankaFeeService;
 use App\Models\SankaParticipant;
 use Illuminate\Support\Facades\DB;
+use App\Services\SankaFormService;
 
 class SankaListCreateController extends Controller
 {
@@ -277,8 +278,10 @@ class SankaListCreateController extends Controller
      * ajaxで参加者情報を取得
      */
 
-    public function searchParticipant(Request $request)
-    {
+    public function searchParticipant(
+        Request $request,
+        SankaFormService $sankaFormService
+    ) {
         $data = $request->validate([
             'serial' => 'required|digits:4',
         ]);
@@ -336,31 +339,9 @@ class SankaListCreateController extends Controller
             $request->session()->forget('koen_participant_id');
         }
 
-        $values = [];
-
-        if ($participant) {
-            foreach ($groups as $titleKey => $group) {
-                $ja = '';
-                $en = '';
-
-                foreach ($group as $name) {
-                    $raw = (string) ($participant->{$name} ?? '');
-                    $input = $inputs->get($name);
-
-                    $option = $input?->group_key === 'radio'
-                        ? $input->options->firstWhere('value', $raw)
-                        : null;
-
-                    $ja .= $option?->label_ja ?? $raw;
-                    $en .= $option?->label_en ?? $raw;
-                }
-
-                $values[$titleKey] = [
-                    'ja' => $ja,
-                    'en' => $en,
-                ];
-            }
-        }
+        $values = $participant
+            ? $sankaFormService->getParticipantValues($participant)
+            : [];
 
         return response()->json([
             'participant' => $participant ? [
