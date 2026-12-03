@@ -11,6 +11,9 @@ use App\Models\KoenParticipant;
 use App\Models\KoenParticipantAuthorOption;
 use App\Services\TemplateMailService;
 use App\Models\SankaFormItem;
+use App\Models\KoenParticipantForm;
+use App\Models\KoenParticipantAuthor;
+use App\Models\KoenParticipantAffiliation;
 
 class TopKoenController extends Controller
 {
@@ -19,6 +22,21 @@ class TopKoenController extends Controller
         KoenFormService $koenFormService,
         SankaFormService $sankaFormService
     ) {
+
+        if (KoenParticipant::where(
+            'participant_id',
+            session('sanka_participant_id')
+        )->exists()) {
+            $message = KoenParticipantForm::where('page_type', 'koenform')
+                ->where('name', 'samemessage')
+                ->where('status', 1)
+                ->firstOrFail();
+
+            return redirect()->route('top.koen')
+                ->with('koen_error_ja', $message->label_ja)
+                ->with('koen_error_en', $message->label_en);
+        }
+
         $data = $koenFormService->getRegistFormData($sankaFormService);
 
         $data['participant'] = SankaParticipant::findOrFail(
@@ -27,7 +45,7 @@ class TopKoenController extends Controller
         $data['participantValues'] = $sankaFormService
             ->getParticipantValues($data['participant']);
         $data['form'] = session('koen_input', []);
-
+        session(['koen_is_update' => false]);
         return view('guest.koen_regist', $data);
     }
 
@@ -73,6 +91,20 @@ class TopKoenController extends Controller
         }
 
         $participantId = session('sanka_participant_id');
+
+        // 重複登録チェック
+        if (!session('koen_is_update', false)
+            && KoenParticipant::where('participant_id', $participantId)->exists()) {
+            $message = KoenParticipantForm::where('page_type', 'koenform')
+                ->where('name', 'samemessage')
+                ->where('status', 1)
+                ->firstOrFail();
+
+            session()->forget(['koen_input', 'koen_is_update']);
+            return redirect()->route('top.koen')
+                ->with('koen_error_ja', $message->label_ja)
+                ->with('koen_error_en', $message->label_en);
+        }
 
         // 確認済みの入力内容を復元
         $request->replace($data);
@@ -134,6 +166,52 @@ class TopKoenController extends Controller
             'koen',
             'finish'
         ));
+    }
+
+    public function edit(
+        KoenFormService $koenFormService,
+        SankaFormService $sankaFormService
+    ) {
+        $data = $koenFormService->getRegistFormData($sankaFormService);
+
+        $participant = SankaParticipant::findOrFail(
+            session('sanka_participant_id')
+        );
+
+        $koen = KoenParticipant::where(
+            'participant_id',
+            $participant->id
+        )->firstOrFail();
+
+        $form = $koen->toArray();
+
+        $authors = KoenParticipantAuthor::where('koen_participant_id', $koen->id)
+            ->whereNull('deleted_at')
+            ->orderBy('author_number')
+            ->get()
+            ->keyBy('author_number');
+
+        $form['authors'] = $authors->toArray();
+
+        $form['presenter_index'] =
+            $authors->firstWhere('is_presenter', 1)?->author_number ?? 1;
+
+        $form['award_contact_index'] =
+            $authors->firstWhere('is_award_contact', 1)?->author_number ?? 0;
+
+        $form['affiliations'] = KoenParticipantAffiliation::where('koen_participant_id', $koen->id)
+            ->whereNull('deleted_at')
+            ->orderBy('affiliation_number')
+            ->get()
+            ->keyBy('affiliation_number')
+            ->toArray();
+
+        $data['participant'] = $participant;
+        $data['participantValues'] = $sankaFormService
+            ->getParticipantValues($participant);
+        $data['form'] = session('koen_input', $form);
+        session(['koen_is_update' => true]);
+        return view('guest.koen_regist', $data);
     }
 
 }

@@ -32,6 +32,10 @@ class SankaParticipantService
                 'status' => 1,
                 'participation_status' => $data['registration_fee'] ?? 0,
                 'banquet_status' => $data['banquet_fee'] ?? 0,
+                'participation_paid_at' => !empty($data['registration_fee'])
+                    ? now()->toDateString() : null,
+                'banquet_paid_at' => !empty($data['banquet_fee'])
+                    ? now()->toDateString() : null,
             ];
 
             // add_column_1 ～ add_column_50 をそのまま登録する

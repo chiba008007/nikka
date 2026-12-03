@@ -19,6 +19,8 @@ use App\Http\Controllers\BannerController;
 use Illuminate\Http\Request;
 use App\Http\Middleware\SankaAuth;
 use App\Http\Controllers\Admin\HomeController;
+use App\Models\KoenParticipantAuthor;
+use App\Models\KoenParticipantAffiliation;
 
 /*
 |--------------------------------------------------------------------------
@@ -79,6 +81,9 @@ Route::middleware(SankaAuth::class)->group(function () {
     // 講演登録実行
     Route::post('/top/koen/complete', [TopKoenController::class, 'complete'])
         ->name('top.koen.complete');
+
+    // 講演編集
+    Route::get('/top/koen/edit', [TopKoenController::class, 'edit'])->name('top.koen.edit');
 
 });
 

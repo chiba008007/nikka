@@ -35,6 +35,15 @@
               <x-top.edit-input :id="105" :page-tops="$pageTops" :is-admin="$isAdmin"  />
               <x-top.edit-input :id="106" :page-tops="$pageTops" :is-admin="$isAdmin"  />
             </div>
+
+            @if (!$isAdmin && session()->has('koen_error_ja'))
+                <div class="alert alert-danger mt-3" role="alert">
+                    {{ session('language', 'jp') === 'en'
+                        ? session('koen_error_en')
+                        : session('koen_error_ja') }}
+                </div>
+            @endif
+
             <div class="hero-actions">
                 <a href="{{ url('/top') }}" class="btn btn-outline-light btn-lg" id="t-display105">{{ $pageTops[105]->note ?? '' }}</a>
                 <a href="{{ route('top.koen.regist') }}" class="btn btn-light btn-lg" id="t-display106">{{ $pageTops[106]->note ?? '' }}</a>
@@ -121,7 +130,8 @@
                          {!! $pageTops[118]->note ?? '' !!}
                         </div>
                         <x-top.edit-input :id="119" :page-tops="$pageTops" :is-admin="$isAdmin" />
-                        <button class="btn btn-success w-100" id="t-display119">{{ $pageTops[119]->note ?? '' }}</button>
+
+                        <a href="{{ route('top.koen.edit') }}" class="btn btn-success w-100" id="t-display119">{{ $pageTops[119]->note ?? '' }}</a>
                     </div>
                     <!-- /.card-body -->
                 </div>

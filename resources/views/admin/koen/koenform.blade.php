@@ -154,6 +154,31 @@
         <div class="card">
             <div class="card-body">
                 <div class="row">
+                    <div class="col-6">登録重複メッセージ {{$lang}}</div>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <input
+                            class="form-control"
+                            type="text"
+                            name="samemessage[label_ja]"
+                            value="{{ old('samemessage.label_ja', $form['samemessage']->label_ja ?? '') }}"
+                        >
+                    </div>
+                    <div class="col-6">
+                        <input
+                            class="form-control"
+                            type="text"
+                            name="samemessage[label_en]"
+                            value="{{ old('samemessage.label_en', $form['samemessage']->label_en ?? '') }}"
+                        >
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
                     <div class="col-6">日本語入力欄について {{$lang}}</div>
                 </div>
                 <div class="row">

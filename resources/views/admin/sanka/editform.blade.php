@@ -312,6 +312,8 @@
                         <div class="col-3">■「No.3」参加者氏名(苗字かな)</div>
                         <div class="col-3">■「No.4」参加者氏名(名前かな)</div>
                         <div class="col-3">■「No.13」メールアドレス</div>
+                        <div class="col-3">■「No.14」メールアドレス(確認)</div>
+                        <div class="col-3">■「No.15」パスワード</div>
                         <div class="col-3">■「No.18」備考</div>
                     </div>
                 </div>
@@ -467,27 +469,43 @@
                                 </label>
                             </div>
                             <div class="col-12 d-flex">
+                                @php
+                                    $fixedGroup = [
+                                        1  => 'text',
+                                        2  => 'text',
+                                        3  => 'text',
+                                        4  => 'text',
+                                        13 => 'mail',
+                                        14 => 'mailcheck',
+                                        15 => 'password',
+                                        18 => 'textarea',
+                                    ][$i] ?? null;
+                                @endphp
+
                                 @foreach ($groupKeyArray as $groupKey)
-                                    <label class="mr-3">
+                                    @php
+                                        $locked = $disabled || $fixedGroup !== null
+                                            || in_array($groupKey, ['mail', 'mailcheck', 'password']);
+                                    @endphp
+
+                                    <label class="mr-3 {{ $locked ? 'text-muted' : '' }}">
                                         <input
                                             class="group-key-radio"
                                             data-index="{{ $i }}"
                                             type="radio"
                                             name="{{ $key }}[group_key]"
                                             value="{{ $groupKey }}"
-                                            {{ old($key . '.group_key', $form[$key]->group_key ?? 'text') === $groupKey ? 'checked' : '' }}
-                                            {{ $disabled ? 'disabled' : '' }}
+                                            @checked(($fixedGroup ?? old($key . '.group_key', $form[$key]->group_key ?? 'text')) === $groupKey)
+                                            @disabled($locked)
                                         >
                                         {{ $groupKey }}
                                     </label>
                                 @endforeach
 
-                                @if ($disabled)
-                                    <input
-                                        type="hidden"
+                                @if ($disabled || $fixedGroup !== null)
+                                    <input type="hidden"
                                         name="{{ $key }}[group_key]"
-                                        value="{{ $form[$key]->group_key ?? 'text' }}"
-                                    >
+                                        value="{{ $fixedGroup ?? $form[$key]->group_key ?? 'text' }}">
                                 @endif
                             </div>
 

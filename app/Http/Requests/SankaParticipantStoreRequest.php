@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\SankaFormItem;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SankaParticipantStoreRequest extends FormRequest
 {
@@ -72,9 +73,17 @@ class SankaParticipantStoreRequest extends FormRequest
              * メールアドレス
              */
             if ($item->group_key === 'mail') {
+                $unique = Rule::unique('sanka_participants', $item->name);
+
+                // 参加情報の修正時は自分自身を除外
+                if ($this->routeIs('top.sanka.update.confirm', 'top.sanka.update')) {
+                    $unique->ignore(session('sanka_participant_id'));
+                }
+
                 $rules[$item->name] = [
                     $item->required ? 'required' : 'nullable',
                     'email',
+                    $unique,
                 ];
 
                 continue;
@@ -164,7 +173,7 @@ class SankaParticipantStoreRequest extends FormRequest
             $messages[$item->name . '.alpha'] = $message;
             $messages[$item->name . '.alpha_num'] = $message;
             $messages[$item->name . '.regex'] = $message;
-            $messages[$item->name . '.email'] = $message;
+            $messages[$item->name . '.unique'] = $message;
             $messages[$item->name . '.same'] = $message;
             $messages[$item->name . '.string'] = $message;
         }

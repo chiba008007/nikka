@@ -23,6 +23,8 @@ class SankaParticipant extends Model
         'banquet_status',
         'participation_payment_status',
         'banquet_payment_status',
+        'participation_paid_at',
+        'banquet_paid_at',
         'add_column_1',
         'add_column_2',
         'add_column_3',
@@ -82,6 +84,8 @@ class SankaParticipant extends Model
         'banquet_status' => 'integer',
         'participation_payment_status' => 'integer',
         'banquet_payment_status' => 'integer',
+        'participation_paid_at' => 'date',
+        'banquet_paid_at' => 'date',
     ];
 
     public function participationOption()

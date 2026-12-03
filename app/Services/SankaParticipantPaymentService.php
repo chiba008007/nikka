@@ -25,8 +25,16 @@ class SankaParticipantPaymentService
             ? $paymentStatus['paid']
             : $paymentStatus['unpaid'];
 
+        $dateColumn = match ($paymentType) {
+            'participation' => 'participation_paid_at',
+            'banquet' => 'banquet_paid_at',
+        };
+
         $participant->update([
             $column => $status['value'],
+            $dateColumn => $isPaid
+                ? ($participant->$dateColumn ?? now()->toDateString())
+                : null,
         ]);
 
         return [
