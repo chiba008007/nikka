@@ -13,6 +13,8 @@ use App\Models\Setting;
 use App\Models\SankaParticipant;
 use Illuminate\Support\Facades\Hash;
 use App\Models\SankaFormItem;
+use App\Services\LoginFormService;
+use App\Models\KoenParticipant;
 
 class TopController extends Controller
 {
@@ -190,9 +192,15 @@ class TopController extends Controller
     }
 
     public function sankaLoginForm(
-        SankaFormService $sankaFormService
+        Request $request,
+        SankaFormService $sankaFormService,
+        LoginFormService $loginFormService
     ) {
         $data = $sankaFormService->getFormData();
+
+        $type = $request->query('type', 'sanka');
+
+        $data = $loginFormService->apply($data, $type);
 
         $data['code'] = Setting::whereIn('type', [
             'sankacode1', 'sankacode2', 'sankacode3',
@@ -218,8 +226,10 @@ class TopController extends Controller
         return view('guest.sanka_edit', $data);
     }
 
-    public function sankaLogin(Request $request)
-    {
+    public function sankaLogin(
+        Request $request,
+        LoginFormService $loginFormService
+    ) {
 
         $formItems = SankaFormItem::where('status', 1)
         ->whereIn('name', [
@@ -266,6 +276,9 @@ class TopController extends Controller
             ->where('name', 'like', 'add_column_%')
             ->value('name');
 
+        $label = session('language', 'jp') === 'en'
+                ? 'label_en'
+                : 'label_ja';
         // パスワード照合
         if (
             !$participant ||
@@ -276,20 +289,41 @@ class TopController extends Controller
                 $participant->{$passwordColumn}
             )
         ) {
-            $label = session('language', 'jp') === 'en'
-                ? 'label_en'
-                : 'label_ja';
+
 
             return back()->withErrors([
-                'login_id' => $formItems['login_form_login_error']->{$label},
+                'login_id' => $loginFormService->getErrorMessage(
+                    $request->input('type', 'sanka'),
+                    $formItems['login_form_login_error']->{$label}
+                ),
             ])->withInput($request->only('login_id'));
         }
+
+        // 講演登録済みチェック
+        if (
+            in_array($request->input('type'), ['koen_edit', 'koen_pdf'], true)
+            && !KoenParticipant::where('participant_id', $participant->id)->exists()
+        ) {
+            return back()->withErrors([
+                'login_id' => $loginFormService->getErrorMessage(
+                    $request->input('type'),
+                    $formItems['login_form_login_error']->{$label}
+                ),
+            ])->withInput($request->only('login_id'));
+        }
+
 
         $request->session()->regenerate();
 
         session(['sanka_participant_id' => $participant->id]);
 
-        return redirect()->route('top.sanka.edit');
+        $route = match ($request->input('type')) {
+            'koen_edit' => 'top.koen.edit',
+            'koen_pdf' => 'top.koen.pdf',
+            default => 'top.sanka.edit',
+        };
+
+        return redirect()->route($route);
     }
 
 }

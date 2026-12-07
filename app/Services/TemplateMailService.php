@@ -51,12 +51,25 @@ class TemplateMailService
             config('const.MAIL_REPLACE_KOEN', [])
         );
 
+        $registrationFee = $participant->participationOption?->amount ?? 0;
+
+        $banquetFee = $participant->banquetOption?->prices
+            ->firstWhere('join_type_id', $participant->participation_status)
+            ?->amount ?? 0;
+
+        $label = app()->getLocale() === 'en'
+            ? 'label_en' : 'label_ja';
+
         // モデルから取得できる値
         $fixedValues = [
             'sanka_code' => $participant->reception_number,
             'koen_code' => $koen?->koen_number,
             'other' => $koen?->othertext,
             'happyo_number' => $koen?->announcenumber,
+            'sanka_money' => $registrationFee + $banquetFee,
+            'sanka_syubetu' => $registrationFee,
+            'konsinkai_money' => $banquetFee,
+            'konsinkai_join' => $participant->banquetOption?->{$label} ?? '',
         ];
 
         foreach ($replaceItems as $key => $label) {
@@ -123,7 +136,11 @@ class TemplateMailService
             $values[$tag] = $koenValue;
 
 
-            $values["##{$column}##"] = $value;
+            // パスワードはメール出力対象外
+            $values["##{$column}##"] =
+                $items->get($column)?->group_key === 'password'
+                    ? ''
+                    : $value;
 
         }
 

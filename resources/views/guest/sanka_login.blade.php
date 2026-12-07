@@ -3,7 +3,6 @@
 @php
     $isEn = session('language', 'jp') === 'en';
     $label = $isEn ? 'label_en' : 'label_ja';
-    $placeholder = $isEn ? 'placeholder_en' : 'placeholder_ja';
 @endphp
 
 @section('title', $formItems['login_form_title']->{$label})
@@ -43,7 +42,7 @@
 
             <form action="{{ route('top.sanka.login') }}" method="POST">
                 @csrf
-
+                <input type="hidden" name="type" value="{{ $loginType ?? 'sanka' }}">
                 <div class="form-group">
                     <label class="jp">{{ $formItems['login_form_login_id']->label_ja }}
                     </label>
@@ -52,7 +51,9 @@
                     <div class="d-flex align-items-center">
                         <span>{{ $code['sankacode1'] }}</span>
                         <input type="text" name="login_id"
-                            class="form-control mx-1"
+                            class="form-control mx-1 js-language-input"
+                            data-placeholder-ja="{{ $formItems['login_form_login_id']->placeholder_ja }}"
+                            data-placeholder-en="{{ $formItems['login_form_login_id']->placeholder_en }}"
                             style="width: 90px;"
                             maxlength="4" inputmode="numeric"
                             pattern="[0-9]{4}"
@@ -89,10 +90,10 @@
                       <span class="en">{{ $formItems['back']->label_en }}</span>
                   </a>
 
-                  <button type="submit" class="btn btn-primary">
-                      <span class="jp">ログイン</span>
-                      <span class="en">Login</span>
-                  </button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="jp">{{ $loginButton?->note_ja ?? 'ログイン' }}</span>
+                        <span class="en">{{ $loginButton?->note_en ?? 'Login' }}</span>
+                    </button>
                 </div>
             </form>
 

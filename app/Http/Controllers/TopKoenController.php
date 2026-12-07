@@ -14,6 +14,8 @@ use App\Models\SankaFormItem;
 use App\Models\KoenParticipantForm;
 use App\Models\KoenParticipantAuthor;
 use App\Models\KoenParticipantAffiliation;
+use App\Services\LoginFormService;
+use Illuminate\Support\Facades\Storage;
 
 class TopKoenController extends Controller
 {
@@ -181,7 +183,16 @@ class TopKoenController extends Controller
         $koen = KoenParticipant::where(
             'participant_id',
             $participant->id
-        )->firstOrFail();
+        )->first();
+
+        if (!$koen) {
+            return redirect()->route('top.sanka.login', [
+                'type' => 'koen_edit',
+            ])->withErrors([
+                'login_id' => app(LoginFormService::class)
+                    ->getErrorMessage('koen_edit', ''),
+            ]);
+        }
 
         $form = $koen->toArray();
 
@@ -212,6 +223,150 @@ class TopKoenController extends Controller
         $data['form'] = session('koen_input', $form);
         session(['koen_is_update' => true]);
         return view('guest.koen_regist', $data);
+    }
+
+    public function pdf()
+    {
+        $participant = SankaParticipant::findOrFail(
+            session('sanka_participant_id')
+        );
+
+        $koen = KoenParticipant::where(
+            'participant_id',
+            $participant->id
+        )->first();
+
+        if (!$koen) {
+            return redirect()->route('top.sanka.login', [
+                'type' => 'koen_pdf',
+            ])->withErrors([
+                'login_id' => app(LoginFormService::class)
+                    ->getErrorMessage('koen_pdf', ''),
+            ]);
+        }
+
+        $form = KoenParticipantAuthorOption::where('type', 'like', 'manual%')
+            ->get()
+            ->keyBy('type');
+
+        return view('guest.koen_pdf', compact(
+            'participant',
+            'koen',
+            'form'
+        ));
+    }
+
+    public function pdfStore(
+        Request $request,
+        FileUploadService $uploadService,
+        TemplateMailService $mailService
+    ) {
+        $koen = KoenParticipant::where(
+            'participant_id',
+            session('sanka_participant_id')
+        )->firstOrFail();
+
+        $lang = session('language', 'jp') === 'en'
+            ? 'note_en' : 'note_ja';
+
+        $messages = KoenParticipantAuthorOption::whereIn('type', [
+            'manualflasherrormessage',
+            'manualcopyerrormessage',
+            'manualfileerrormessage',
+        ])->pluck($lang, 'type');
+
+        $request->validate([
+            'uploadfile1' => 'nullable|file|mimes:ppt,pptx|max:10240',
+            'uploadfile2' => 'nullable|file|mimes:pdf|max:10240',
+            'uploadfile3' => 'nullable|file|mimes:pdf|max:10240',
+        ], [
+            'uploadfile1.*' => $messages['manualflasherrormessage'],
+            'uploadfile2.*' => $messages['manualcopyerrormessage'],
+            'uploadfile3.*' => $messages['manualfileerrormessage'],
+        ]);
+        $isUpdate = false;
+        for ($i = 1; $i <= 3; $i++) {
+            $field = "uploadfile{$i}";
+
+            if ($request->hasFile($field)) {
+                if (!empty($koen->{$field})) {
+                    $isUpdate = true;
+                }
+                $koen->{$field} = $uploadService->upload(
+                    $request->file($field),
+                    "koen/upload{$i}",
+                    "{$koen->announcenumber}-{$koen->koen_number}"
+                );
+            }
+        }
+
+        $koen->save();
+
+        $participantId = $koen->participant_id;
+
+        $mailColumn = SankaFormItem::where('group_key', 'mail')
+            ->where('name', 'like', 'add_column_%')
+            ->value('name');
+
+        $participantEmail = $mailColumn
+            ? SankaParticipant::find($participantId)?->{$mailColumn}
+            : null;
+
+        // 管理者への通知
+        $mailService->send(
+            'manuscript_registration',
+            config('mail.admin_address'),
+            $isUpdate,
+            $participantId
+        );
+
+        // 参加者への通知
+        if ($participantEmail) {
+            $mailService->send(
+                'manuscript_registration',
+                $participantEmail,
+                $isUpdate,
+                $participantId
+            );
+        }
+
+        return redirect()->route('top.koen.pdf')->with('pdf_success', true);
+    }
+
+    public function pdfDownload(string $file)
+    {
+        $koen = KoenParticipant::where(
+            'participant_id',
+            session('sanka_participant_id')
+        )->firstOrFail();
+
+        $path = $koen->{$file};
+
+        abort_unless(
+            $path && Storage::disk('local')->exists($path),
+            404
+        );
+
+        return Storage::disk('local')->download($path);
+    }
+
+    public function pdfDelete(string $file)
+    {
+        $koen = KoenParticipant::where(
+            'participant_id',
+            session('sanka_participant_id')
+        )->firstOrFail();
+
+        $path = $koen->{$file};
+
+        if ($path) {
+            $koen->{$file} = null;
+            $koen->save();
+
+            Storage::disk('local')->delete($path);
+        }
+
+        return redirect()->route('top.koen.pdf');
     }
 
 }

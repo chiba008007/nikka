@@ -155,7 +155,12 @@
                             {!! $pageTops[121]->note ?? '' !!}
                         </div>
                         <x-top.edit-input :id="122" :page-tops="$pageTops" :is-admin="$isAdmin" />
-                        <button class="btn btn-warning w-100" id="t-display122">{{ $pageTops[122]->note ?? '' }}</button>
+
+                        <a href="{{ route('top.koen.pdf') }}"
+                        class="btn btn-warning w-100"
+                        id="t-display122">
+                            {{ $pageTops[122]->note ?? '' }}
+                        </a>
                     </div>
                     <!-- /.card-body -->
                 </div>

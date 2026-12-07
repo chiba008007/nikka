@@ -84,7 +84,26 @@ Route::middleware(SankaAuth::class)->group(function () {
 
     // 講演編集
     Route::get('/top/koen/edit', [TopKoenController::class, 'edit'])->name('top.koen.edit');
+    // PDF登録
+    Route::get('/top/koen/pdf', [TopKoenController::class, 'pdf'])
+    ->name('top.koen.pdf');
 
+    // PDF登録実行
+    Route::post('/top/koen/pdf', [TopKoenController::class, 'pdfStore'])
+        ->name('top.koen.pdf.store');
+
+    // 登録済みファイルのダウンロード
+    Route::get(
+        '/top/koen/pdf/download/{file}',
+        [TopKoenController::class, 'pdfDownload']
+    )
+        ->whereIn('file', ['uploadfile1', 'uploadfile2', 'uploadfile3'])
+        ->name('top.koen.pdf.download');
+
+    Route::delete('/top/koen/pdf/{file}',
+        [TopKoenController::class, 'pdfDelete'])
+        ->whereIn('file', ['uploadfile1', 'uploadfile2', 'uploadfile3'])
+        ->name('top.koen.pdf.delete');
 });
 
 
