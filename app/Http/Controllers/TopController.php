@@ -18,16 +18,24 @@ use App\Models\KoenParticipant;
 
 class TopController extends Controller
 {
-    public function index()
+    public function index(LoginFormService $loginFormService)
     {
         $pageTops = PageTop::whereBetween('num', [1, 100])->get();
         $banners = Banner::where('status', 1)
             ->orderBy('sort')
             ->orderBy('id')
             ->get();
-        return view('guest.top', compact('pageTops', 'banners'));
+        $logoutButton = $loginFormService->getLogoutButton();
+
+        return view('guest.top', compact(
+            'pageTops',
+            'banners',
+            'logoutButton'
+        ));
+
     }
-    public function koen()
+
+    public function koen(LoginFormService $loginFormService)
     {
 
         $pageTops = PageTop::where('num', '>=', 101)->get()->keyBy('num');
@@ -35,7 +43,13 @@ class TopController extends Controller
             ->orderBy('sort')
             ->orderBy('id')
             ->get();
-        return view('guest.koen', compact('pageTops', 'banners'));
+        $logoutButton = $loginFormService->getLogoutButton();
+
+        return view('guest.koen', compact(
+            'pageTops',
+            'banners',
+            'logoutButton'
+        ));
     }
     public function sanka(
         SankaFormService $sankaFormService
@@ -324,6 +338,23 @@ class TopController extends Controller
         };
 
         return redirect()->route($route);
+    }
+
+    public function sankaLogout(Request $request)
+    {
+        // 参加者関連のセッションを削除
+        $request->session()->forget([
+            'sanka_participant_id',
+            'sanka_input',
+            'sanka_update_input',
+            'koen_input',
+            'koen_is_update',
+        ]);
+
+        // セッションIDとCSRFトークンを再生成
+        $request->session()->regenerate();
+
+        return redirect()->route('top');
     }
 
 }

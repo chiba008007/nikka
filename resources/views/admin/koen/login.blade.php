@@ -50,6 +50,33 @@
                 </div>
             </div>
         </div>
+        @foreach ([
+            'loginbutton' => 'ログインボタン',
+            'logoutbutton' => 'ログアウトボタン',
+        ] as $name => $label)
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6">{{ $label }} {{ $lang }}</div>
+                    </div>
+                    <div class="row">
+                        @foreach (['label_ja', 'label_en'] as $field)
+                            <div class="col-6">
+                                <input
+                                    class="form-control"
+                                    type="text"
+                                    name="{{ $name }}[{{ $field }}]"
+                                    value="{{ old(
+                                        $name.'.'.$field,
+                                        $form[$name]->{$field} ?? ''
+                                    ) }}"
+                                >
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        @endforeach
         <div class="card">
             <div class="card-body">
                 <div class="row">

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\KoenParticipantAuthorOption;
+use App\Models\KoenParticipantForm;
 
 class LoginFormService
 {
@@ -18,6 +19,18 @@ class LoginFormService
         $data['loginButton'] = null;
 
         if (!$prefix) {
+            $button = KoenParticipantForm::where('page_type', 'login')
+                ->where('name', 'loginbutton')
+                ->where('status', 1)
+                ->first();
+
+            if ($button) {
+                $data['loginButton'] = (object) [
+                    'note_ja' => $button->label_ja,
+                    'note_en' => $button->label_en,
+                ];
+            }
+
             return $data;
         }
 
@@ -83,6 +96,14 @@ class LoginFormService
 
         return KoenParticipantAuthorOption::where('type', $name)
             ->value($column) ?? $default;
+    }
+
+    public function getLogoutButton(): ?KoenParticipantForm
+    {
+        return KoenParticipantForm::where('page_type', 'login')
+            ->where('name', 'logoutbutton')
+            ->where('status', 1)
+            ->first();
     }
 
 }

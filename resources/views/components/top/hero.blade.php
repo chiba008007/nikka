@@ -2,6 +2,7 @@
   'isAdmin' => false,
   'pageTops' => collect(),
   'banners' => collect(),
+  'logoutButton' => null,
   ])
 {{-- メインビジュアル --}}
 <style>
@@ -38,6 +39,9 @@
                 <a href="{{ url('/top/sanka') }}" class="btn btn-light btn-lg" id="t-display5">{{ $pageTops[4]->note ?? '' }}</a>
                 <a href="{{ url('/top/sanka/edit') }}" class="btn btn-outline-light btn-lg" id="t-display65">{{ $pageTops[64]->note ?? '' }}</a>
                 <a href="{{ url('/top/koen') }}" class="btn btn-outline-light btn-lg" id="t-display6">{{ $pageTops[5]->note ?? '' }}</a>
+                @if (!$isAdmin)
+                    <x-top.logout :logout-button="$logoutButton" />
+                @endif
             </div>
         </div>
     </div>

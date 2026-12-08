@@ -100,10 +100,16 @@ Route::middleware(SankaAuth::class)->group(function () {
         ->whereIn('file', ['uploadfile1', 'uploadfile2', 'uploadfile3'])
         ->name('top.koen.pdf.download');
 
-    Route::delete('/top/koen/pdf/{file}',
-        [TopKoenController::class, 'pdfDelete'])
+    Route::delete(
+        '/top/koen/pdf/{file}',
+        [TopKoenController::class, 'pdfDelete']
+    )
         ->whereIn('file', ['uploadfile1', 'uploadfile2', 'uploadfile3'])
         ->name('top.koen.pdf.delete');
+
+    Route::post('/top/sanka/logout', [TopController::class, 'sankaLogout'])
+        ->name('top.sanka.logout');
+
 });
 
 
