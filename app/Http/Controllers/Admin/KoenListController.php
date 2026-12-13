@@ -12,12 +12,13 @@ use App\Models\SankaFormItem;
 use App\Services\SankaFormService;
 use App\Models\SankaParticipant;
 use App\Models\KoenParticipant;
-use Illuminate\Support\Facades\DB;
 use App\Models\KoenParticipantAffiliation;
 use App\Models\KoenParticipantAuthor;
 use App\Services\FileUploadService;
 use App\Services\TemplateMailService;
 use Illuminate\Support\Facades\Storage;
+use App\Models\KoenUploadResult;
+use App\Services\KoenPdfService;
 
 class KoenListController extends Controller
 {
@@ -326,12 +327,16 @@ class KoenListController extends Controller
     }
 
 
-    public function download($id, $file)
+    public function download($id, $file, KoenPdfService $koenPdfService)
     {
         $koen = KoenParticipant::findOrFail($id);
-        $path = $koen->{$file};
 
-        abort_unless($path && Storage::disk('local')->exists($path), 404);
+        $path = $koenPdfService->resolvePath($koen, $file);
+
+        abort_unless(
+            $path && Storage::disk('local')->exists($path),
+            404
+        );
 
         return response()->download(
             Storage::disk('local')->path($path)
@@ -595,6 +600,7 @@ class KoenListController extends Controller
     public function regist(
         SankaFormService $sankaFormService,
         KoenFormService $koenFormService,
+        KoenPdfService $koenPdfService,
         ?int $id = null
     ) {
         $form = [];
@@ -602,6 +608,11 @@ class KoenListController extends Controller
             $koenParticipant = KoenParticipant::with('participant')->findOrFail($id);
 
             $form = $koenParticipant->toArray();
+
+            $form['uploadfile3'] = $koenPdfService->resolvePath(
+                $koenParticipant,
+                'uploadfile3'
+            );
 
             $form['authors'] = KoenParticipantAuthor::where('koen_participant_id', $id)
                 ->whereNull('deleted_at')
@@ -647,6 +658,7 @@ class KoenListController extends Controller
         FileUploadService $uploadService,
         TemplateMailService $mailService,
         KoenFormService $koenFormService,
+        KoenPdfService $koenPdfService,
     ) {
         $participantId = $request->session()->get('koen_participant_id');
 
@@ -665,6 +677,19 @@ class KoenListController extends Controller
             $items,
             $uploadService
         );
+
+        // 未処理のPDFに発表番号を印字
+        $result = KoenUploadResult::whereHas(
+            'koenParticipant',
+            fn ($query) => $query->where('participant_id', $participantId)
+        )->where(
+            'status',
+            KoenUploadResult::STATUS_PENDING
+        )->first();
+
+        if ($result) {
+            $koenPdfService->process($result);
+        }
 
         // ここに管理者・参加者へのメール送信処理
 

@@ -250,6 +250,38 @@ Route::middleware('auth')->group(function () {
     Route::get('/edit/top/koen', [EditPageController::class, 'koen'])->name('edit.top.koen');
     Route::post('/edit/top/koen/edit', [EditPageController::class, 'koenedit'])->name('edit.top.koen.edit');
 
+    // 発表番号アップロード
+    Route::get('/koen/list/upload', [EditPageController::class, 'koenUpload'])->name('koen.list.upload');
+    Route::post('/koen/list/upload', [EditPageController::class, 'koenUploadEdit'])->name('koen.list.upload.edit');
+    // 発表番号登録用テンプレート
+    Route::get(
+        '/koen/list/upload/template',
+        [EditPageController::class, 'koenUploadTemplate']
+    )
+        ->name('koen.list.upload.template');
+
+    // PDF印字処理の進捗取得
+    Route::get(
+        '/koen/list/upload/progress',
+        [EditPageController::class, 'koenUploadProgress']
+    )->name('koen.list.upload.progress');
+    // PDF印字処理（1件ずつ実行）
+    Route::post(
+        '/koen/list/upload/process',
+        [EditPageController::class, 'koenUploadProcess']
+    )->name('koen.list.upload.process');
+
+    // 表記不可PDF一括ダウンロード
+    Route::get(
+        '/koen/list/upload/failed/download',
+        [EditPageController::class, 'koenUploadFailedDownload']
+    )->name('koen.list.upload.failed.download');
+
+    // 修正済みPDF一括アップロード
+    Route::post(
+        '/koen/list/upload/failed',
+        [EditPageController::class, 'koenUploadFailedEdit']
+    )->name('koen.list.upload.failed.edit');
 
     Route::prefix('edit/top/banner')
         ->name('edit.top.banner.')

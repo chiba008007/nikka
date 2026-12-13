@@ -44,8 +44,22 @@
                 </div>
 
                 <div class="mt-3">
+                    @php
+                        $fileTitles = [
+                            1 => 'manualflash',
+                            2 => 'manualcopy',
+                            3 => 'manualfile',
+                        ];
+                    @endphp
+
                     @for ($i = 1; $i <= 3; $i++)
                         <div class="mb-3">
+                            <label class="jp">
+                                {{ $authorOptions->get($fileTitles[$i])?->note_ja }}
+                            </label>
+                            <label class="en">
+                                {{ $authorOptions->get($fileTitles[$i])?->note_en }}
+                            </label>
                             <input
                                 type="file"
                                 name="uploadfile{{ $i }}"
@@ -55,7 +69,7 @@
                                 <div class="mt-1">
                                     <a href="{{ route('koen.download', [
                                         'id' => $form['id'],
-                                        'file' => "uploadfile{$i}"
+                                        'file' => 'uploadfile' . $i
                                     ]) }}">
                                         {{ basename($form["uploadfile{$i}"]) }}
                                     </a>

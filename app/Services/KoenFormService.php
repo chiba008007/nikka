@@ -14,6 +14,11 @@ use App\Models\KoenParticipantAuthor;
 
 class KoenFormService
 {
+    public function __construct(
+        private KoenPdfService $koenPdfService
+    ) {
+    }
+
     public function getFormData(): array
     {
         $form = KoenParticipantForm::query()
@@ -289,8 +294,8 @@ class KoenFormService
                 $koen->othertext = $request->input('othertext');
 
                 $koen->announcenumber = $request->input('announcenumber');
+                $numberChanged = $koen->isDirty('announcenumber');
                 $koen->save();
-
 
                 // アップロードファイルを保存
                 for ($i = 1; $i <= 3; $i++) {
@@ -320,7 +325,12 @@ class KoenFormService
                 }
 
                 $koen->save();
-
+                if (
+                    filled($koen->announcenumber) &&
+                    ($numberChanged || $request->hasFile('uploadfile3'))
+                ) {
+                    $this->koenPdfService->prepare($koen);
+                }
                 // 既存の所属機関を論理削除
                 KoenParticipantAffiliation::where('koen_participant_id', $koen->id)
                     ->whereNull('deleted_at')

@@ -16,6 +16,8 @@ use App\Models\KoenParticipantAuthor;
 use App\Models\KoenParticipantAffiliation;
 use App\Services\LoginFormService;
 use Illuminate\Support\Facades\Storage;
+use App\Models\KoenUploadResult;
+use App\Services\KoenPdfService;
 
 class TopKoenController extends Controller
 {
@@ -225,7 +227,7 @@ class TopKoenController extends Controller
         return view('guest.koen_regist', $data);
     }
 
-    public function pdf()
+    public function pdf(KoenPdfService $koenPdfService)
     {
         $participant = SankaParticipant::findOrFail(
             session('sanka_participant_id')
@@ -249,6 +251,11 @@ class TopKoenController extends Controller
             ->get()
             ->keyBy('type');
 
+        $koen->uploadfile3 = $koenPdfService->resolvePath(
+            $koen,
+            'uploadfile3'
+        );
+
         return view('guest.koen_pdf', compact(
             'participant',
             'koen',
@@ -259,7 +266,8 @@ class TopKoenController extends Controller
     public function pdfStore(
         Request $request,
         FileUploadService $uploadService,
-        TemplateMailService $mailService
+        TemplateMailService $mailService,
+        KoenPdfService $koenPdfService,
     ) {
         $koen = KoenParticipant::where(
             'participant_id',
@@ -302,6 +310,15 @@ class TopKoenController extends Controller
 
         $koen->save();
 
+        // 発表番号登録済みの予稿原稿を差し替えた場合
+        if (
+            filled($koen->announcenumber) &&
+            $request->hasFile('uploadfile3')
+        ) {
+            $result = $koenPdfService->prepare($koen);
+            $koenPdfService->process($result);
+        }
+
         $participantId = $koen->participant_id;
 
         $mailColumn = SankaFormItem::where('group_key', 'mail')
@@ -333,14 +350,16 @@ class TopKoenController extends Controller
         return redirect()->route('top.koen.pdf')->with('pdf_success', true);
     }
 
-    public function pdfDownload(string $file)
-    {
+    public function pdfDownload(
+        string $file,
+        KoenPdfService $koenPdfService
+    ) {
         $koen = KoenParticipant::where(
             'participant_id',
             session('sanka_participant_id')
         )->firstOrFail();
 
-        $path = $koen->{$file};
+        $path = $koenPdfService->resolvePath($koen, $file);
 
         abort_unless(
             $path && Storage::disk('local')->exists($path),
@@ -350,8 +369,10 @@ class TopKoenController extends Controller
         return Storage::disk('local')->download($path);
     }
 
-    public function pdfDelete(string $file)
-    {
+    public function pdfDelete(
+        string $file,
+        KoenPdfService $koenPdfService
+    ) {
         $koen = KoenParticipant::where(
             'participant_id',
             session('sanka_participant_id')
@@ -364,6 +385,9 @@ class TopKoenController extends Controller
             $koen->save();
 
             Storage::disk('local')->delete($path);
+            if ($file === 'uploadfile3') {
+                $koenPdfService->remove($koen);
+            }
         }
 
         return redirect()->route('top.koen.pdf');

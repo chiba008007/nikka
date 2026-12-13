@@ -201,6 +201,8 @@ class SankaParticipantMailService
         $replace['##reception_serial##'] =
             $participant->reception_serial ?? '';
 
+        $replace['##sanka_code##'] =
+            $participant->reception_number ?? '';
         return $replace;
     }
 
