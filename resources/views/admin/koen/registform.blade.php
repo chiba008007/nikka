@@ -73,6 +73,11 @@
                                     ]) }}">
                                         {{ basename($form["uploadfile{$i}"]) }}
                                     </a>
+                                    <button type="submit"
+                                        class="btn btn-danger btn-sm ml-2"
+                                        form="delete-file-{{ $i }}">
+                                        削除
+                                    </button>
                                 </div>
                             @endif
                         </div>
@@ -113,6 +118,22 @@
         </div>
 
     </form>
+
+    @if (!empty($form['id']))
+        @for ($i = 1; $i <= 3; $i++)
+            <form
+                id="delete-file-{{ $i }}"
+                method="POST"
+                action="{{ route('koen.file.delete', [
+                    'id' => $form['id'],
+                    'file' => 'uploadfile' . $i
+                ]) }}"
+                onsubmit="return confirm('ファイルを削除してよろしいですか？');">
+                @csrf
+                @method('DELETE')
+            </form>
+        @endfor
+    @endif
 @stop
 
 @section('js')

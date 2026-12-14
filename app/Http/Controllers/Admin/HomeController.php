@@ -20,8 +20,8 @@ class HomeController extends Controller
         $koenCount = KoenParticipant::where('status', 1)->count();
 
         $manualCount = KoenParticipant::where('status', 1)
-            ->whereNotNull('uploadfile1')
-            ->where('uploadfile1', '!=', '')
+            ->whereNotNull('uploadfile3')
+            ->where('uploadfile3', '!=', '')
             ->count();
 
         $bannerCount = Banner::count();

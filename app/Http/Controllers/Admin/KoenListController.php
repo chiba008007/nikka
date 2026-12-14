@@ -19,6 +19,7 @@ use App\Services\TemplateMailService;
 use Illuminate\Support\Facades\Storage;
 use App\Models\KoenUploadResult;
 use App\Services\KoenPdfService;
+use App\Services\KoenPdfDownloadService;
 
 class KoenListController extends Controller
 {
@@ -343,6 +344,49 @@ class KoenListController extends Controller
         );
     }
 
+    public function deleteFile(
+        int $id,
+        string $file,
+        KoenPdfService $koenPdfService
+    ) {
+        $koen = KoenParticipant::findOrFail($id);
+        $path = $koen->{$file};
+
+        if ($path) {
+            $koen->{$file} = null;
+            $koen->save();
+
+            Storage::disk('local')->delete($path);
+
+            // 予稿原稿PDFの削除処理
+            if ($file === 'uploadfile3') {
+                $koenPdfService->remove($koen);
+            }
+        }
+
+        return back()->with('success', 'ファイルを削除しました。');
+    }
+
+    public function downloadManuscriptZip(
+        KoenPdfDownloadService $downloadService,
+        KoenPdfService $koenPdfService
+    ) {
+        try {
+            $path = $downloadService->createManuscriptZip(
+                $koenPdfService
+            );
+
+            return response()->download(
+                $path,
+                '予稿原稿PDF_' . now()->format('YmdHis') . '.zip'
+            )->deleteFileAfterSend(true);
+
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('koen.list.index')->with('error', $e->getMessage());
+        }
+    }
 
     public function loginform()
     {

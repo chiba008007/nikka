@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\KoenUploadResult;
 use Illuminate\Support\Facades\Storage;
+use App\Models\KoenParticipant;
 use ZipArchive;
 
 class KoenPdfDownloadService
@@ -58,4 +59,64 @@ class KoenPdfDownloadService
             throw $e;
         }
     }
+
+    public function createManuscriptZip(
+        KoenPdfService $koenPdfService
+    ): string {
+        $disk = Storage::disk('local');
+        $path = tempnam(sys_get_temp_dir(), 'koen_');
+
+        if ($path === false) {
+            throw new \RuntimeException('一時ファイル作成失敗');
+        }
+
+        $zip = new ZipArchive();
+
+        try {
+            if ($zip->open($path, ZipArchive::OVERWRITE) !== true) {
+                throw new \RuntimeException('ZIP作成失敗');
+            }
+
+            $participants = KoenParticipant::where('status', 1)
+                ->whereNotNull('uploadfile3')
+                ->orderBy('announcenumber')
+                ->cursor();
+
+            foreach ($participants as $koen) {
+                $file = $koenPdfService->resolvePath(
+                    $koen,
+                    'uploadfile3'
+                );
+
+                if (!$file || !$disk->exists($file)) {
+                    continue;
+                }
+
+                if (!$zip->addFile(
+                    $disk->path($file),
+                    basename($file)
+                )) {
+                    throw new \RuntimeException('PDF追加失敗');
+                }
+            }
+
+            if ($zip->numFiles === 0) {
+                $zip->close();
+                throw new \RuntimeException(
+                    'ダウンロード対象の予稿原稿PDFがありません。'
+                );
+            }
+
+            if (!$zip->close()) {
+                throw new \RuntimeException('ZIP保存失敗');
+            }
+
+            return $path;
+
+        } catch (\Throwable $e) {
+            @unlink($path);
+            throw $e;
+        }
+    }
+
 }

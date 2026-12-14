@@ -211,6 +211,17 @@ Route::middleware('auth')->group(function () {
     ->where('file', 'uploadfile[123]')
     ->name('koen.download');
 
+    Route::delete(
+        '/koen/file/{id}/{file}',
+        [KoenListController::class, 'deleteFile']
+    )
+    ->whereIn('file', [
+        'uploadfile1',
+        'uploadfile2',
+        'uploadfile3'
+    ])
+    ->name('koen.file.delete');
+
     Route::get('/koen/participant/search', [SankaListCreateController::class, 'searchParticipant'])->name('koen.participant.search');
 
     // ログインフォーム
@@ -282,6 +293,11 @@ Route::middleware('auth')->group(function () {
         '/koen/list/upload/failed',
         [EditPageController::class, 'koenUploadFailedEdit']
     )->name('koen.list.upload.failed.edit');
+
+    Route::get(
+        '/koen/list/download/manuscript',
+        [KoenListController::class, 'downloadManuscriptZip']
+    )->name('koen.list.download.manuscript');
 
     Route::prefix('edit/top/banner')
         ->name('edit.top.banner.')
