@@ -60,8 +60,10 @@ class KoenPdfDownloadService
         }
     }
 
-    public function createManuscriptZip(
-        KoenPdfService $koenPdfService
+    public function createFileZip(
+        KoenPdfService $koenPdfService,
+        string $file,
+        string $fileTitle
     ): string {
         $disk = Storage::disk('local');
         $path = tempnam(sys_get_temp_dir(), 'koen_');
@@ -78,32 +80,29 @@ class KoenPdfDownloadService
             }
 
             $participants = KoenParticipant::where('status', 1)
-                ->whereNotNull('uploadfile3')
+                ->whereNotNull($file)
                 ->orderBy('announcenumber')
                 ->cursor();
 
             foreach ($participants as $koen) {
-                $file = $koenPdfService->resolvePath(
-                    $koen,
-                    'uploadfile3'
-                );
+                $filePath = $koenPdfService->resolvePath($koen, $file);
 
-                if (!$file || !$disk->exists($file)) {
+                if (!$filePath || !$disk->exists($filePath)) {
                     continue;
                 }
 
                 if (!$zip->addFile(
-                    $disk->path($file),
-                    basename($file)
+                    $disk->path($filePath),
+                    basename($filePath)
                 )) {
-                    throw new \RuntimeException('PDF追加失敗');
+                    throw new \RuntimeException('ファイル追加失敗');
                 }
             }
 
             if ($zip->numFiles === 0) {
                 $zip->close();
                 throw new \RuntimeException(
-                    'ダウンロード対象の予稿原稿PDFがありません。'
+                    "ダウンロード対象の{$fileTitle}がありません。"
                 );
             }
 
@@ -119,4 +118,13 @@ class KoenPdfDownloadService
         }
     }
 
+    public function createManuscriptZip(
+        KoenPdfService $koenPdfService
+    ): string {
+        return $this->createFileZip(
+            $koenPdfService,
+            'uploadfile3',
+            '予稿原稿PDF'
+        );
+    }
 }

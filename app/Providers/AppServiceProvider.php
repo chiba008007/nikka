@@ -161,6 +161,18 @@ class AppServiceProvider extends ServiceProvider
                     'icon'  => 'fas fa-fw fa-download',
                 ]);
                 $event->menu->add([
+                    'text'  => 'フラッシュ発表PPT一括ダウンロード',
+                    'route' => 'koen.list.download.flash',
+                    'icon'  => 'fas fa-fw fa-download',
+                ]);
+
+                $event->menu->add([
+                    'text'  => 'ポスターPDF一括ダウンロード',
+                    'route' => 'koen.list.download.poster',
+                    'icon'  => 'fas fa-fw fa-download',
+                ]);
+
+                $event->menu->add([
                     'text'  => __('sanka.title.mailedit'),
                     'url'   =>  route('home.list.mail', ['type' => 'PRESENTATION_APPLICATION']),
                     'icon'  => 'fas fa-fw fa-envelope',

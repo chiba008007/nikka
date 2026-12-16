@@ -388,6 +388,56 @@ class KoenListController extends Controller
         }
     }
 
+    public function downloadFlashZip(
+        KoenPdfDownloadService $downloadService,
+        KoenPdfService $koenPdfService
+    ) {
+        try {
+            $path = $downloadService->createFileZip(
+                $koenPdfService,
+                'uploadfile1',
+                'フラッシュ発表PPT'
+            );
+
+            return response()->download(
+                $path,
+                'フラッシュ発表PPT_' . now()->format('YmdHis') . '.zip'
+            )->deleteFileAfterSend(true);
+
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()
+                ->route('koen.list.index')
+                ->with('error', $e->getMessage());
+        }
+    }
+
+    public function downloadPosterZip(
+        KoenPdfDownloadService $downloadService,
+        KoenPdfService $koenPdfService
+    ) {
+        try {
+            $path = $downloadService->createFileZip(
+                $koenPdfService,
+                'uploadfile2',
+                'ポスターPDF'
+            );
+
+            return response()->download(
+                $path,
+                'ポスターPDF_' . now()->format('YmdHis') . '.zip'
+            )->deleteFileAfterSend(true);
+
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()
+                ->route('koen.list.index')
+                ->with('error', $e->getMessage());
+        }
+    }
+
     public function loginform()
     {
         $form = KoenParticipantForm::where('page_type', 'login')

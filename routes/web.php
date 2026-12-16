@@ -211,6 +211,16 @@ Route::middleware('auth')->group(function () {
     ->where('file', 'uploadfile[123]')
     ->name('koen.download');
 
+    Route::get(
+        '/koen/list/download/flash',
+        [KoenListController::class, 'downloadFlashZip']
+    )->name('koen.list.download.flash');
+
+    Route::get(
+        '/koen/list/download/poster',
+        [KoenListController::class, 'downloadPosterZip']
+    )->name('koen.list.download.poster');
+
     Route::delete(
         '/koen/file/{id}/{file}',
         [KoenListController::class, 'deleteFile']
