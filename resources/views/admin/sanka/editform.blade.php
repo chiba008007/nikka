@@ -325,7 +325,7 @@
 
                         // title1 ～ title50 のキーを作成
                         $titleKey = 'title' . $i;
-                        $disabled = in_array($i, [1, 2, 3, 4, 13, 18]) ? 'disabled' : '';
+                        $disabled = in_array($i, config('form.sanka.fixed_columns'))? 'disabled' : '';
                     @endphp
                     <div class="form-group">
                         <hr />
@@ -470,16 +470,7 @@
                             </div>
                             <div class="col-12 d-flex">
                                 @php
-                                    $fixedGroup = [
-                                        1  => 'text',
-                                        2  => 'text',
-                                        3  => 'text',
-                                        4  => 'text',
-                                        13 => 'mail',
-                                        14 => 'mailcheck',
-                                        15 => 'password',
-                                        18 => 'textarea',
-                                    ][$i] ?? null;
+                                    $fixedGroup = config("form.sanka.fixed_groups.{$i}");
                                 @endphp
 
                                 @foreach ($groupKeyArray as $groupKey)

@@ -21,6 +21,7 @@ use App\Http\Middleware\SankaAuth;
 use App\Http\Controllers\Admin\HomeController;
 use App\Models\KoenParticipantAuthor;
 use App\Models\KoenParticipantAffiliation;
+use App\Http\Controllers\Admin\KoenWordController;
 
 /*
 |--------------------------------------------------------------------------
@@ -220,6 +221,12 @@ Route::middleware('auth')->group(function () {
         '/koen/list/download/poster',
         [KoenListController::class, 'downloadPosterZip']
     )->name('koen.list.download.poster');
+
+    Route::get('/koen/list/word', [KoenWordController::class, 'index'])
+    ->name('koen.list.word');
+
+    Route::post('/koen/list/word/download', [KoenWordController::class, 'download'])
+    ->name('koen.list.word.download');
 
     Route::delete(
         '/koen/file/{id}/{file}',

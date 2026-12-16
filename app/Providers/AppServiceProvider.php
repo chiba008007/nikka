@@ -173,6 +173,12 @@ class AppServiceProvider extends ServiceProvider
                 ]);
 
                 $event->menu->add([
+                    'text'  => 'Word出力',
+                    'route' => 'koen.list.word',
+                    'icon'  => 'fas fa-fw fa-file-word',
+                ]);
+
+                $event->menu->add([
                     'text'  => __('sanka.title.mailedit'),
                     'url'   =>  route('home.list.mail', ['type' => 'PRESENTATION_APPLICATION']),
                     'icon'  => 'fas fa-fw fa-envelope',
