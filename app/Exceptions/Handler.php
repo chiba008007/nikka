@@ -16,6 +16,12 @@ class Handler extends ExceptionHandler
         'current_password',
         'password',
         'password_confirmation',
+        // Stripe秘密キー・Webhook署名キー
+        'stripetsk.name_ja',
+        'stripetwh.name_ja',
+        'stripelsk.name_ja',
+        'stripelwh.name_ja',
+
     ];
 
     /**

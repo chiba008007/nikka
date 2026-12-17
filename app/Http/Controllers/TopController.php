@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\SankaFormItem;
 use App\Services\LoginFormService;
 use App\Models\KoenParticipant;
+use App\Services\StripePaymentService;
+use App\Services\SankaRegistrationCompletionService;
+use App\Services\StripeSettingService;
 
 class TopController extends Controller
 {
@@ -67,7 +70,9 @@ class TopController extends Controller
     // 確認画面
     public function sankaConfirm(
         SankaParticipantStoreRequest $request,
-        SankaFormService $sankaFormService
+        SankaFormService $sankaFormService,
+        StripePaymentService $stripePaymentService,
+        StripeSettingService $stripeSettingService
     ) {
         $data = $sankaFormService->getFormData();
 
@@ -106,6 +111,8 @@ class TopController extends Controller
 
             $banquetFee = $price->amount;
         }
+        $input['registration_fee_amount'] = $registrationFee;
+        $input['banquet_fee_amount'] = $banquetFee;
 
         $input['total_fee_amount'] = $registrationFee + $banquetFee;
 
@@ -117,13 +124,21 @@ class TopController extends Controller
 
         $data['isUpdate'] = false;
 
+        // Stripe決済の要否を判定
+        $data['requiresPayment'] =
+            $stripePaymentService->requiresPayment($input);
+        // Stripe公開キーを取得
+        $data['stripePublicKey'] = $data['requiresPayment']
+            ? $stripeSettingService->getKey('public')
+            : null;
         return view('guest.sanka_confirm', $data);
     }
 
     // 登録確定
     public function sankaRegist(
         SankaParticipantService $service,
-        SankaParticipantMailService $mailService
+        SankaRegistrationCompletionService $completionService,
+        StripePaymentService $stripePaymentService
     ) {
         $data = session('sanka_input');
 
@@ -131,24 +146,21 @@ class TopController extends Controller
             return redirect()->route('top.sanka');
         }
 
+        // Stripe決済が必要な場合
+        if ($stripePaymentService->requiresPayment($data)) {
+            $payment = $stripePaymentService
+                ->getOrCreatePaymentSession($data);
+
+            return redirect()->away(
+                $stripePaymentService->getCheckoutUrl($payment)
+            );
+        }
+
         // 参加者登録
         $participant = $service->create($data);
 
-        // セッションIDを再生成してログイン状態にする
-        session()->regenerate();
-        session(['sanka_participant_id' => $participant->id]);
-
-        // 二重登録防止のため登録後に削除
-        session()->forget('sanka_input');
-
-        // 登録完了メール送信
-        $mailService->sendRegistrationMail(
-            $data,
-            $participant,
-            true
-        );
-
-        return redirect()->route('top.sanka.complete')->with('reception_number', $participant->reception_number);
+        // 共通の登録完了処理
+        return $completionService->complete($data, $participant);
     }
 
     // 完了画面

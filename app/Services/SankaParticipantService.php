@@ -19,9 +19,11 @@ class SankaParticipantService
     /**
      * 参加者情報を登録する
      */
-    public function create(array $data): SankaParticipant
-    {
-        return DB::transaction(function () use ($data) {
+    public function create(
+        array $data,
+        array $paymentData = []
+    ): SankaParticipant {
+        return DB::transaction(function () use ($data, $paymentData) {
             // 次の受付通番を取得する
             $nextSerial = $this->getNextReceptionSerial();
 
@@ -74,7 +76,9 @@ class SankaParticipantService
             }
 
             // 参加者情報を登録する
-            return SankaParticipant::create($insertData);
+            return SankaParticipant::create(
+                array_merge($insertData, $paymentData)
+            );
         });
     }
 

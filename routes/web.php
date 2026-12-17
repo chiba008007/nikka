@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\HomeController;
 use App\Models\KoenParticipantAuthor;
 use App\Models\KoenParticipantAffiliation;
 use App\Http\Controllers\Admin\KoenWordController;
+use App\Http\Controllers\SankaPaymentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -48,6 +49,25 @@ Route::post('/top/sanka/confirm', [TopController::class, 'sankaConfirm'])->name(
 Route::post('/top/sanka', [TopController::class, 'sankaRegist'])->name('top.sanka.regist');
 // 完了画面
 Route::get('/top/sanka/complete', [TopController::class, 'sankaComplete'])->name('top.sanka.complete');
+
+
+// Stripe決済開始
+Route::post(
+    '/top/sanka/payment',
+    [SankaPaymentController::class, 'start']
+)->name('top.sanka.payment');
+
+// Stripe決済完了
+Route::get(
+    '/top/sanka/payment/success',
+    [SankaPaymentController::class, 'success']
+)->name('top.sanka.payment.success');
+
+// Stripe決済キャンセル
+Route::get(
+    '/top/sanka/payment/cancel',
+    [SankaPaymentController::class, 'cancel']
+)->name('top.sanka.payment.cancel');
 
 
 // ログイン画面

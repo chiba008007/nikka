@@ -9,7 +9,13 @@
 @section('content')
 
 @include('layouts.flash-message')
-
+@if ($errors->any())
+    <div class="alert alert-danger">
+        @foreach ($errors->all() as $error)
+            <div>{{ $error }}</div>
+        @endforeach
+    </div>
+@endif
 <form method="POST" action="{{ route('home.list.setting.edit') }}">
 
     {{-- CSRF対策 --}}
@@ -99,7 +105,50 @@
     </div>
 
 
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3 class="card-title">Stripe決済設定</h3>
+        </div>
+        <div class="card-body">
+            <div class="form-group">
+                <label>Stripe決済</label>
+                <select name="stripe[name_ja]" class="form-control">
+                    <option value="0" @selected(old('stripe.name_ja', $form['stripe']->name_ja ?? '0') == '0')>無効</option>
+                    <option value="1" @selected(old('stripe.name_ja', $form['stripe']->name_ja ?? '0') == '1')>有効</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>動作モード</label>
+                <select name="stripemode[name_ja]" class="form-control">
+                    <option value="test" @selected(old('stripemode.name_ja', $form['stripemode']->name_ja ?? 'test') === 'test')>テスト</option>
+                    <option value="live" @selected(old('stripemode.name_ja', $form['stripemode']->name_ja ?? 'test') === 'live')>本番</option>
+                                </select>
+            </div>
+
+            {{-- Stripe APIキー設定 --}}
+            @foreach (config('stripe.environments') as $environment)
+                <hr>
+                <h5>{{ $environment['label'] }}環境</h5>
+
+                @foreach ($environment['keys'] as $field => $key)
+                    <div class="form-group">
+                        <label>{{ config("stripe.fields.$field.label") }}</label>
+                        <input
+                            type="{{ config("stripe.fields.$field.encrypted") ? 'password' : 'text' }}"
+                            name="{{ $key }}[name_ja]"
+                            class="form-control"
+                            autocomplete="off"
+                            value="{{ config("stripe.fields.$field.encrypted") ? '' : ($form[$key]->name_ja ?? '') }}"
+                            placeholder="{{ !empty($form[$key]->name_ja) ? '設定済み' : '未設定' }}">
+                    </div>
+                @endforeach
+            @endforeach
+
+        </div>
+    </div>
 </form>
+
 
 @stop
 @section('js')

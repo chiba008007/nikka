@@ -25,6 +25,11 @@ class SankaParticipant extends Model
         'banquet_payment_status',
         'participation_paid_at',
         'banquet_paid_at',
+        'participation_stripe_session_id',
+        'participation_stripe_payment_id',
+        'banquet_stripe_session_id',
+        'banquet_stripe_payment_id',
+        'stripe_mode',
         'add_column_1',
         'add_column_2',
         'add_column_3',
@@ -86,6 +91,7 @@ class SankaParticipant extends Model
         'banquet_payment_status' => 'integer',
         'participation_paid_at' => 'date',
         'banquet_paid_at' => 'date',
+
     ];
 
     public function participationOption()
