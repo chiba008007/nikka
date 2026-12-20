@@ -24,6 +24,7 @@ use App\Models\KoenParticipantAffiliation;
 use App\Http\Controllers\Admin\KoenWordController;
 use App\Http\Controllers\SankaPaymentController;
 use App\Http\Controllers\SankaDocumentController;
+use App\Http\Controllers\SankaPasswordResetController;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,6 +79,26 @@ Route::get('/top/sanka/login', [TopController::class, 'sankaLoginForm'])
 // ログイン認証
 Route::post('/top/sanka/login', [TopController::class, 'sankaLogin'])
     ->middleware('throttle:5,1');
+
+Route::prefix('top/sanka/password')
+    ->name('top.sanka.password.')
+    ->group(function () {
+        Route::get('/forgot', [SankaPasswordResetController::class, 'request'])
+            ->name('request');
+
+        Route::post('/email', [SankaPasswordResetController::class, 'send'])
+            ->middleware('throttle:5,1')
+            ->name('email');
+
+        Route::get('/reset/{token}', [SankaPasswordResetController::class, 'reset'])
+            ->name('reset');
+
+        Route::post('/reset', [SankaPasswordResetController::class, 'update'])
+            ->middleware('throttle:5,1')
+            ->name('update');
+    });
+
+
 
 // ログイン必須
 Route::middleware(SankaAuth::class)->group(function () {

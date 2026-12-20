@@ -95,6 +95,11 @@
                         <span class="en">{{ $loginButton?->note_en ?? 'Login' }}</span>
                     </button>
                 </div>
+                <div class="text-center mt-3">
+                    <a href="{{ route('top.sanka.password.request') }}">
+                        パスワードをお忘れの方
+                    </a>
+                </div>
             </form>
 
         </div>
