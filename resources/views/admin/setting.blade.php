@@ -16,7 +16,9 @@
         @endforeach
     </div>
 @endif
-<form method="POST" action="{{ route('home.list.setting.edit') }}">
+<form method="POST"
+    action="{{ route('home.list.setting.edit') }}"
+    enctype="multipart/form-data">
 
     {{-- CSRF対策 --}}
     @csrf
@@ -147,6 +149,65 @@
 
         </div>
     </div>
+
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3 class="card-title">領収書設定</h3>
+        </div>
+        <div class="card-body">
+            @foreach ([
+                'receiptname' => '大会名称',
+                'receiptiss' => '発行責任者名',
+            ] as $key => $label)
+                <div class="form-group">
+                    <label>{{ $label }}</label>
+                    <input type="text"
+                        name="{{ $key }}[name_ja]"
+                        value="{{ old($key . '.name_ja', $form[$key]->name_ja ?? '') }}"
+                        class="form-control">
+                </div>
+            @endforeach
+
+            <div class="form-group">
+                <label>印影画像</label>
+                <input type="file"
+                    name="receiptseal_file"
+                    accept="image/png,image/jpeg"
+                    class="form-control">
+
+                @if (!empty($form['receiptseal']->name_ja))
+                    <div class="mt-2">
+                        <img src="{{ route('home.list.setting.document', ['type' => 'receiptseal']) }}"
+                            alt="登録済み印影画像"
+                            style="max-width: 150px; max-height: 150px;"
+                            class="img-thumbnail">
+                    </div>
+                @endif
+            </div>
+
+            <div class="form-group">
+                <label>参加証テンプレート</label>
+                <input type="file"
+                    name="certfile_upload"
+                    accept="application/pdf,image/png,image/jpeg"
+                    class="form-control">
+
+                @if (!empty($form['certfile']->name_ja))
+                    <div class="mt-2">
+                        <a href="{{ route('home.list.setting.document', ['type' => 'certfile']) }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye"></i> 登録済み参加証を確認
+                        </a>
+                    </div>
+                @endif
+            </div>
+
+        </div>
+    </div>
+
+
 </form>
 
 

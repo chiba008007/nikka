@@ -6,7 +6,7 @@
         class="d-inline-block">
         @csrf
 
-        <button type="submit" class="btn btn-outline-light btn-lg">
+        <button type="submit" class="btn btn-outline-danger btn-lg">
             <span class="jp">{{ $logoutButton->label_ja }}</span>
         </button>
     </form>

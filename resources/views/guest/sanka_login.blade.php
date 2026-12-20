@@ -85,9 +85,9 @@
                 </div>
 
                 <div class="d-flex justify-content-between mt-4">
-                  <a href="{{ route(($loginType ?? 'sanka') === 'sanka' ? 'top' : 'top.koen') }}" class="btn btn-secondary">
-                      <span class="jp">{{ $formItems['back']->label_ja }}</span>
-                      <span class="en">{{ $formItems['back']->label_en }}</span>
+                  <a href="{{ route(in_array($loginType ?? 'sanka', ['sanka', 'top'], true) ? 'top' : 'top.koen') }}" class="btn btn-secondary">
+                    <span class="jp">{{ $formItems['back']->label_ja }}</span>
+                    <span class="en">{{ $formItems['back']->label_en }}</span>
                   </a>
 
                     <button type="submit" class="btn btn-primary">

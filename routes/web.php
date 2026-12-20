@@ -23,6 +23,7 @@ use App\Models\KoenParticipantAuthor;
 use App\Models\KoenParticipantAffiliation;
 use App\Http\Controllers\Admin\KoenWordController;
 use App\Http\Controllers\SankaPaymentController;
+use App\Http\Controllers\SankaDocumentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -131,6 +132,23 @@ Route::middleware(SankaAuth::class)->group(function () {
     Route::post('/top/sanka/logout', [TopController::class, 'sankaLogout'])
         ->name('top.sanka.logout');
 
+    // 参加費領収書ダウンロード
+    Route::get(
+        '/top/sanka/receipt/participation',
+        [SankaDocumentController::class, 'participationReceipt']
+    )->name('top.sanka.receipt.participation');
+
+    // 懇親会
+    Route::get(
+        '/top/sanka/receipt/banquet',
+        [SankaDocumentController::class, 'banquetReceipt']
+    )->name('top.sanka.receipt.banquet');
+
+    Route::get(
+        '/top/sanka/certificate',
+        [SankaDocumentController::class, 'certificate']
+    )->name('top.sanka.certificate');
+
 });
 
 
@@ -149,6 +167,10 @@ Route::get('/home/list', [HomeController::class, 'index'])
 Route::middleware('auth')->group(function () {
     Route::get('/setting', [SettingController::class, 'index'])->name('home.list.setting');
     Route::post('/setting/edit', [SettingController::class, 'edit'])->name('home.list.setting.edit');
+    Route::get('/setting/document/{type}', [SettingController::class, 'document'])
+    ->where('type', 'receiptseal|certfile')
+    ->name('home.list.setting.document');
+
     Route::get('/home/list/mail/{type?}', [MailEditController::class, 'edit'])->name('home.list.mail');
     Route::post('/home/list/mail/{type?}', [MailEditController::class, 'update'])->name('home.list.mail.update');
 

@@ -30,16 +30,42 @@
                 <span  id="t-display4">{{ $pageTops[3]->note ?? '' }}</span>
             </div>
             <div class="d-flex">
-              <x-top.edit-input :id="5" :page-tops="$pageTops" :is-admin="$isAdmin"  />
-              <x-top.edit-input :id="65" :page-tops="$pageTops" :is-admin="$isAdmin"  />
-              <x-top.edit-input :id="6" :page-tops="$pageTops" :is-admin="$isAdmin"  />
+                <x-top.edit-input :id="5" :page-tops="$pageTops" :is-admin="$isAdmin"  />
+                <x-top.edit-input :id="65" :page-tops="$pageTops" :is-admin="$isAdmin"  />
+                <x-top.edit-input :id="6" :page-tops="$pageTops" :is-admin="$isAdmin"  />
             </div>
             <div class="hero-actions">
-
                 <a href="{{ url('/top/sanka') }}" class="btn btn-light btn-lg" id="t-display5">{{ $pageTops[4]->note ?? '' }}</a>
                 <a href="{{ url('/top/sanka/edit') }}" class="btn btn-outline-light btn-lg" id="t-display65">{{ $pageTops[64]->note ?? '' }}</a>
                 <a href="{{ url('/top/koen') }}" class="btn btn-outline-light btn-lg" id="t-display6">{{ $pageTops[5]->note ?? '' }}</a>
-                @if (!$isAdmin)
+
+
+            </div>
+
+            <div class="d-flex mt-3">
+                <x-top.edit-input :id="66" :page-tops="$pageTops" :is-admin="$isAdmin" />
+                <x-top.edit-input :id="67" :page-tops="$pageTops" :is-admin="$isAdmin" />
+                <x-top.edit-input :id="68" :page-tops="$pageTops" :is-admin="$isAdmin" />
+            </div>
+            @if ($isAdmin || session()->has('sanka_participant_id'))
+                <div class="hero-actions">
+                    <a href="{{ route('top.sanka.receipt.participation') }}" class="btn btn-outline-light btn-lg" id="t-display66">{{ $pageTops[65]->note ?? '' }}</a>
+                    <a href="{{ route('top.sanka.receipt.banquet') }}" class="btn btn-outline-light btn-lg" id="t-display67">{{ $pageTops[66]->note ?? '' }}</a>
+                    <a href="{{ route('top.sanka.certificate') }}" class="btn btn-outline-light btn-lg" id="t-display68">{{ $pageTops[67]->note ?? '' }}</a>
+                </div>
+            @endif
+
+
+            <div class="d-flex mt-3">
+                <x-top.edit-input :id="69" :page-tops="$pageTops" :is-admin="$isAdmin" />
+            </div>
+
+            <div class="hero-actions">
+                @if ($isAdmin || !session()->has('sanka_participant_id'))
+                    <a href="{{ route('top.sanka.login', ['type' => 'top']) }}"
+                        class="btn btn-outline-light btn-lg"
+                        id="t-display69">{{ $pageTops[68]->note ?? '' }}</a>
+                @else
                     <x-top.logout :logout-button="$logoutButton" />
                 @endif
             </div>
@@ -306,8 +332,28 @@
                     <x-top.edit-input :id="61" :page-tops="$pageTops" :is-admin="$isAdmin" width="w-50" />
                     <h3 id="t-display59">{{ $pageTops[58]->note ?? '' }}</h3>
                     <p id="t-display60">{{ $pageTops[59]->note ?? '' }}</p>
-                        <a href="{{ url('/top/sanka') }}" class="btn btn-primary button" id="t-display61">{{ $pageTops[60]->note ?? '' }}</a>
-                        <a href="{{ url('/top/sanka/edit') }}" class="btn btn-primary button" id="t-display65">{{ $pageTops[64]->note ?? '' }}</a>
+                    <a href="{{ url('/top/sanka') }}" class="btn btn-primary button" id="t-display61">{{ $pageTops[60]->note ?? '' }}</a>
+                    <a href="{{ url('/top/sanka/edit') }}" class="btn btn-primary button" id="t-display65">{{ $pageTops[64]->note ?? '' }}</a>
+
+                    @if ($isAdmin || session()->has('sanka_participant_id'))
+                        <div class="d-flex flex-wrap mt-3" style="gap: 10px;">
+                            <a href="{{ route('top.sanka.receipt.participation') }}"
+                                class="btn btn-primary button">
+                                {{ $pageTops[65]->note ?? '' }}
+                            </a>
+
+                            <a href="{{ route('top.sanka.receipt.banquet') }}"
+                                class="btn btn-primary button">
+                                {{ $pageTops[66]->note ?? '' }}
+                            </a>
+
+                            <a href="{{ route('top.sanka.certificate') }}"
+                                class="btn btn-primary button">
+                                {{ $pageTops[67]->note ?? '' }}
+                            </a>
+                        </div>
+                    @endif
+
                 </div>
             </div>
 

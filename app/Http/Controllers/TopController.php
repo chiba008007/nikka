@@ -344,6 +344,7 @@ class TopController extends Controller
         session(['sanka_participant_id' => $participant->id]);
 
         $route = match ($request->input('type')) {
+            'top' => 'top',
             'koen_edit' => 'top.koen.edit',
             'koen_pdf' => 'top.koen.pdf',
             default => 'top.sanka.edit',
